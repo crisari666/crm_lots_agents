@@ -1,8 +1,9 @@
 import React from "react"
-import { Alert, Box, Chip, Divider, Drawer, IconButton, Stack, Typography } from "@mui/material"
+import { Alert, Box, Button, Chip, Divider, Drawer, IconButton, Stack, Typography } from "@mui/material"
 import { Close } from "@mui/icons-material"
 import { useAppDispatch, useAppSelector } from "../../../app/hooks"
 import { leadCallScheduleStrings as s } from "../../../i18n/locales/lead-call-schedule.strings"
+import { fetchCustomerAdminDetailThunk } from "../../customer-v2/redux/customer-v2.slice"
 import { formatCallDateTime } from "../business-logic/bogota-time"
 import { selectLeadCallAct } from "../slice/lead-call-schedule.slice"
 import type { LeadCallItem } from "../types/lead-call-schedule.types"
@@ -39,6 +40,7 @@ const buildScoreLabel = (item: LeadCallItem): string | undefined => {
 }
 
 function DrawerBody({ item }: { item: LeadCallItem }): React.ReactElement {
+  const dispatch = useAppDispatch()
   const actionError = useAppSelector((state) => state.leadCallSchedule.actionError)
   const isPending = item.status === "pending"
   return (
@@ -62,6 +64,14 @@ function DrawerBody({ item }: { item: LeadCallItem }): React.ReactElement {
         <DetailRow label={s.score} value={buildScoreLabel(item)} />
         <DetailRow label={s.note} value={item.note} />
       </Stack>
+      <Button
+        size="small"
+        variant="outlined"
+        onClick={() => void dispatch(fetchCustomerAdminDetailThunk(item.customerId))}
+        sx={{ alignSelf: "flex-start" }}
+      >
+        {s.openCustomerCard}
+      </Button>
       {actionError ? <Alert severity="error">{actionError}</Alert> : null}
       <Divider />
       {isPending ? (

@@ -38,6 +38,7 @@ export const leadCallScheduleStrings = {
   loadError: "No se pudo cargar la agenda.",
   retry: "Reintentar",
   drawerTitle: "Llamada agendada",
+  openCustomerCard: "Ver ficha del cliente",
   customer: "Cliente",
   phone: "Teléfono",
   ventor: "Asesor asignado",

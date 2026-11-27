@@ -1,5 +1,6 @@
 import { Box, Typography } from "@mui/material"
 import { leadCallScheduleStrings as s } from "../../../i18n/locales/lead-call-schedule.strings"
+import CustomerDetailDialogCP from "../../customer-v2/components/customer-detail-dialog.cp"
 import LeadCallAgendaBoardCP from "../components/lead-call-agenda-board.cp"
 import LeadCallEventDrawerCP from "../components/lead-call-event-drawer.cp"
 import LeadCallScheduleNoticeCP from "../components/lead-call-schedule-notice.cp"
@@ -19,6 +20,7 @@ export default function LeadCallSchedulePage() {
       <LeadCallWeekSummaryCP />
       <LeadCallAgendaBoardCP />
       <LeadCallEventDrawerCP />
+      <CustomerDetailDialogCP />
       <LeadCallScheduleNoticeCP />
     </Box>
   )
