@@ -109,15 +109,33 @@ export default function DashboardView() {
       <HandleNotification/>
       <SessionHandler onSessionStart={() => handleSocket()} socket={socket} />
       {showModalConnection === true &&  <NotConnectedDialog/>}
-      {showModalConnection === false && <Box sx={{ display: "flex", width: "100%", position: "relative", minHeight: '100%' }}>
+      {showModalConnection === false && <Box sx={{
+        display: "flex",
+        width: "100%",
+        position: "relative",
+        minHeight: "100vh",
+        alignItems: "stretch",
+        bgcolor: "background.default",
+      }}>
         {/* <HandleGeolocation/> */}
         <AlertsStack/>
         <AppDrawer open={open} setOpen={setOpen} />
         {/* <DashboardContent /> */}
         <DialogAuthFaceRegister />
-        <Box flexGrow={1} position={"relative"} sx={{zIndex: 10}}>
+        <Box
+          flexGrow={1}
+          position={"relative"}
+          sx={{
+            zIndex: 10,
+            minWidth: 0,
+            minHeight: "100%",
+            bgcolor: "background.default",
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
           <AppBarComponent open={open} setOpen={setOpen} />
-          <Box padding={2}>
+          <Box padding={2} sx={{ flex: "1 0 auto", width: "100%", boxSizing: "border-box" }}>
             <Outlet />
           </Box>
         </Box>

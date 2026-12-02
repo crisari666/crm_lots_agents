@@ -32,6 +32,9 @@ const Drawer = styled(MuiDrawer, {
     whiteSpace: "nowrap",
     overflowX: "hidden",
     width: drawerWidth,
+    height: "auto",
+    minHeight: "100%",
+    alignSelf: "stretch",
     transition: theme.transitions.create("width", {
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.enteringScreen,
@@ -77,6 +80,12 @@ export default function AppDrawer({ open, setOpen }: AppDrawerProps) {
         position: { xs: "absolute", sm: "relative", md: "relative" },
         zIndex: 20,
         overflowX: "hidder",
+        height: "auto",
+        alignSelf: "stretch",
+        "& .MuiDrawer-paper": {
+          height: "auto",
+          minHeight: "100%",
+        },
       }}
     >
       <Toolbar

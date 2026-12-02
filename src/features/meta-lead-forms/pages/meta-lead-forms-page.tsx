@@ -8,7 +8,15 @@ import MetaLeadFormsTabsCP from "../components/meta-lead-forms-tabs.cp"
 
 export default function MetaLeadFormsPage() {
   return (
-    <Box sx={{ p: 3, maxWidth: 880 }}>
+    <Box
+      sx={{
+        p: { xs: 1, sm: 2 },
+        maxWidth: 880,
+        width: "100%",
+        boxSizing: "border-box",
+        pb: 4,
+      }}
+    >
       <MetaLeadFormsBootstrapCP />
       <MetaLeadFormsHeaderCP />
       <MetaLeadFormsTabsCP />

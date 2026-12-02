@@ -60,7 +60,11 @@ export default function MetaLeadAdsListCP() {
   }
 
   return (
-    <Stack spacing={0} divider={<Box sx={{ borderBottom: 1, borderColor: "divider" }} />}>
+    <Stack
+      spacing={0}
+      divider={<Box sx={{ borderBottom: 1, borderColor: "divider" }} />}
+      sx={{ width: "100%", height: "auto" }}
+    >
       {adItems.map((item) => {
         const leadCount = leadCountByCampaignId[item.campaignId] ?? 0
         const nestedAds = adsByCampaignId[item.campaignId] ?? []
