@@ -2,13 +2,11 @@
 import * as Yup from "yup"
 import Avatar from "@mui/material/Avatar"
 import Button from "@mui/material/Button"
-import CssBaseline from "@mui/material/CssBaseline"
 import TextField from "@mui/material/TextField" 
 import Box from "@mui/material/Box"
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined"
 import Typography from "@mui/material/Typography"
 import Container from "@mui/material/Container"
-import { createTheme, ThemeProvider } from "@mui/material/styles"
 import { Copyright } from "@mui/icons-material"
 import { useFormik } from "formik";
 import LoadingIndicator from "../../app/components/loading-indicator"
@@ -19,8 +17,6 @@ import { useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import DialogWronSignin from "./components/dialog-wrong-signin"
 import HandleGeolocation from "../../app/components/handle-geolocation"
-
-const defaultTheme = createTheme()
 
 export default function SignInView() {
   const validationSchema = Yup.object().shape({
@@ -58,21 +54,31 @@ export default function SignInView() {
 
 
   return (
-    <ThemeProvider theme={defaultTheme}>
+    <Box
+      sx={{
+        minHeight: "100%",
+        bgcolor: "background.default",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "flex-start",
+        pt: 8,
+        pb: 4,
+        boxSizing: "border-box",
+      }}
+    >
       <HandleGeolocation/>
       <DialogWronSignin/>
       <LoadingIndicator open={loading} />
       <Container component="main" maxWidth="xs">
-        <CssBaseline />
         <Box
           sx={{
-            marginTop: 8,
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
           }}
         >
-          <Avatar sx={{ m: 1, bgcolor: "secondary.main" }}>
+          <Avatar sx={{ m: 1, bgcolor: "primary.main" }}>
             <LockOutlinedIcon />
           </Avatar>
           <Typography component="h1" variant="h5"> Sign in </Typography>
@@ -108,26 +114,14 @@ export default function SignInView() {
                 id="password"
                 autoComplete="current-password"
               />
-              {/* <FormControlLabel
-                control={<Checkbox value="remember" color="primary" />}
-                label="Remember me"
-              /> */}
-              <Button type="submit" fullWidth variant="contained" sx={{ mt: 3, mb: 2 }}>
+              <Button type="submit" fullWidth variant="contained" sx={{ mt: 3, mb: 2, cursor: "pointer" }}>
                 Sign In
               </Button>
-              {/* <Grid container>
-                <Grid item xs>
-                  <Link href="#" variant="body2"> Forgot password? </Link>
-                </Grid>
-                <Grid item>
-                  <Link href="#" variant="body2"> {"Don't have an account? Sign Up"}</Link>
-                </Grid>
-              </Grid> */}
             </Box>
           </form>
         </Box>
         <Copyright sx={{ mt: 8, mb: 4 }} />
       </Container>
-    </ThemeProvider>
+    </Box>
   )
 }
