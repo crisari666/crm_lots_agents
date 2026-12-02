@@ -14,7 +14,6 @@ import List from "@mui/material/List"
 import Divider from "@mui/material/Divider"
 import MuiDrawer from "@mui/material/Drawer"
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft"
-import React from "react"
 import { MenuItems } from "./menu-items"
 import { ChevronRight, Logout } from "@mui/icons-material"
 import { Link } from "react-router-dom"
@@ -52,8 +51,15 @@ const Drawer = styled(MuiDrawer, {
   },
 }))
 
-export default function AppDrawer() {
-  const [open, setOpen] = React.useState(false)
+type AppDrawerProps = {
+  readonly open: boolean
+  readonly setOpen: (value: boolean) => void
+}
+
+/**
+ * Side navigation; owns brand icon + wordmark (single chrome source).
+ */
+export default function AppDrawer({ open, setOpen }: AppDrawerProps) {
   const { title, logoDataUrl } = useAppSelector((state: RootState) => state.branding)
   const toggleDrawer = () => {
     setOpen(!open)

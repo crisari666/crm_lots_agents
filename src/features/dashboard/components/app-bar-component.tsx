@@ -6,7 +6,6 @@ import { useAppSelector } from "../../../app/hooks"
 import { RootState } from "../../../app/store"
 import AppBarNottifications from "./app-bar-nottifications"
 import { getUserLevelDesc } from "../../../utils/user.utils"
-import defaultTitle from "../../../assets/quantumlots-title.png"
 
 interface AppBarProps extends MuiAppBarProps {
   open?: boolean
@@ -52,8 +51,6 @@ export default function AppBarComponent({
 }) {
   const toggleDrawer = () => setOpen(!open)
   const { currentUser } = useAppSelector((state: RootState) => state.login)
-  const title = useAppSelector((state: RootState) => state.branding.title)
-  const trimmedTitle = title.trim()
 
   return (
     <AppBar position="relative" open={open}>
@@ -80,25 +77,10 @@ export default function AppBarComponent({
         <Box
           sx={{
             flexGrow: 1,
-            marginLeft: { xs: 5.5, sm: 0 },
-            display: "flex",
-            alignItems: "center",
+            marginLeft: { xs: open ? 0 : 5.5, sm: 0 },
             minWidth: 0,
           }}
-        >
-          {trimmedTitle !== "" ? (
-            <Typography component="h1" variant="subtitle1" color="inherit" noWrap fontWeight={600}>
-              {trimmedTitle}
-            </Typography>
-          ) : (
-            <Box
-              component="img"
-              src={defaultTitle}
-              alt="QuantumLots"
-              sx={{ height: 22, maxWidth: 180, objectFit: "contain" }}
-            />
-          )}
-        </Box>
+        />
         <Typography
           component={Link}
           to="/dashboard/users/profile"

@@ -112,7 +112,7 @@ export default function DashboardView() {
       {showModalConnection === false && <Box sx={{ display: "flex", width: "100%", position: "relative", minHeight: '100%' }}>
         {/* <HandleGeolocation/> */}
         <AlertsStack/>
-        <AppDrawer />
+        <AppDrawer open={open} setOpen={setOpen} />
         {/* <DashboardContent /> */}
         <DialogAuthFaceRegister />
         <Box flexGrow={1} position={"relative"} sx={{zIndex: 10}}>
