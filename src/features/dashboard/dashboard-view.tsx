@@ -1,5 +1,4 @@
 import * as React from "react"
-import { createTheme, ThemeProvider } from "@mui/material/styles"
 import Box from "@mui/material/Box"
 import AppBarComponent from "./components/app-bar-component"
 import AppDrawer from "./components/app-drawer"
@@ -20,8 +19,6 @@ import { setSocketAct } from "../event-gateway/events-gateway.slice"
 import DialogAuthFaceRegister from "../auth-face/components/dialog-auth-face-register"
 import HandleNotification from "./components/handle-notification"
 const urlApi = import.meta.env.VITE_API_URL
-// TODO remove, this demo shouldn't need to reset the theme.
-const defaultTheme = createTheme()
 
 export default function DashboardView() {
   const [intervalC, setIntervalC] = useState<any>(undefined)
@@ -110,24 +107,21 @@ export default function DashboardView() {
   return (
     <>  
       <HandleNotification/>
-      <ThemeProvider theme={defaultTheme}>
-        <SessionHandler onSessionStart={() => handleSocket()} socket={socket} />
-        {showModalConnection === true &&  <NotConnectedDialog/>}
-        {showModalConnection === false && <Box sx={{ display: "flex", width: "100%", position: "relative", minHeight: '100%' }}>
-          {/* <HandleGeolocation/> */}
-          <AlertsStack/>
-          <AppDrawer />
-          {/* <CssBaseline /> */}
-          {/* <DashboardContent /> */}
-          <DialogAuthFaceRegister />
-          <Box flexGrow={1} position={"relative"} sx={{zIndex: 10}}>
-            <AppBarComponent open={open} setOpen={setOpen} />
-            <Box padding={2}>
-              <Outlet />
-            </Box>
+      <SessionHandler onSessionStart={() => handleSocket()} socket={socket} />
+      {showModalConnection === true &&  <NotConnectedDialog/>}
+      {showModalConnection === false && <Box sx={{ display: "flex", width: "100%", position: "relative", minHeight: '100%' }}>
+        {/* <HandleGeolocation/> */}
+        <AlertsStack/>
+        <AppDrawer />
+        {/* <DashboardContent /> */}
+        <DialogAuthFaceRegister />
+        <Box flexGrow={1} position={"relative"} sx={{zIndex: 10}}>
+          <AppBarComponent open={open} setOpen={setOpen} />
+          <Box padding={2}>
+            <Outlet />
           </Box>
-        </Box>}
-      </ThemeProvider>
+        </Box>
+      </Box>}
     </>
   )
 }

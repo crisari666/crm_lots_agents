@@ -57,6 +57,7 @@ import metaLeadFormsReducer from "../features/meta-lead-forms/slice/meta-lead-fo
 import leadsReducer from "../features/leads/slice/leads.slice";
 import leadAssistantReducer from "../features/lead-assistant/slice/lead-assistant.reducer";
 import assignmentTimelineReducer from "../features/leads/assignment-timeline/slice/assignment-timeline.slice";
+import brandingReducer from "../features/branding/slice/branding.slice";
 
 export const store = configureStore({
   middleware: (getDefaultMiddleware) =>
@@ -149,6 +150,7 @@ export const store = configureStore({
     leads: leadsReducer,
     assignmentTimeline: assignmentTimelineReducer,
     leadAssistant: leadAssistantReducer,
+    branding: brandingReducer,
   },
 });
 

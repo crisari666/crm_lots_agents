@@ -18,14 +18,12 @@ import React from "react"
 import { MenuItems } from "./menu-items"
 import { ChevronRight, Logout } from "@mui/icons-material"
 import { Link } from "react-router-dom"
-import logoApp from './../../../assets/omega-icon.png'
-const drawerWidth: number = 240
+import { useAppSelector } from "../../../app/hooks"
+import { RootState } from "../../../app/store"
+import defaultIcon from "../../../assets/quantumlots-icon.png"
+import defaultTitle from "../../../assets/quantumlots-title.png"
 
-const DRAWER_DISPLAY_NAMES: readonly string[] = [
-  "Selene", "Orion", "Atlas", "Nova", "Lyra", "Vega", "Artemis", "Leo", "Phoenix", "Aurora",
-  "Luna", "Stella", "Cosmo", "Apollo", "Gaia", "Hera", "Hermes", "Echo", "Rhea", "Triton",
-  "Helios", "Zephyr", "Callisto", "Oberon", "Electra", "Ceres", "Hydra", "Nyx", "Dione", "Pandora",
-]
+const drawerWidth: number = 240
 
 const Drawer = styled(MuiDrawer, {
   shouldForwardProp: (prop) => prop !== "open",
@@ -33,7 +31,7 @@ const Drawer = styled(MuiDrawer, {
   "& .MuiDrawer-paper": {
     position: "relative",
     whiteSpace: "nowrap",
-    overflowX: 'hidden',
+    overflowX: "hidden",
     width: drawerWidth,
     transition: theme.transitions.create("width", {
       easing: theme.transitions.easing.sharp,
@@ -56,19 +54,25 @@ const Drawer = styled(MuiDrawer, {
 
 export default function AppDrawer() {
   const [open, setOpen] = React.useState(false)
-  const [randomDrawerName] = React.useState(() => {
-    const index = Math.floor(Math.random() * DRAWER_DISPLAY_NAMES.length)
-    return DRAWER_DISPLAY_NAMES[index]
-  })
+  const { title, logoDataUrl } = useAppSelector((state: RootState) => state.branding)
   const toggleDrawer = () => {
     setOpen(!open)
   }
-  const theme = useTheme();
-  const isSm = useMediaQuery(theme.breakpoints.down('sm'));
+  const theme = useTheme()
+  const isSm = useMediaQuery(theme.breakpoints.down("sm"))
+  const logoSrc = logoDataUrl ?? defaultIcon
+  const trimmedTitle = title.trim()
 
   return (
-    <Drawer variant="permanent" open={open} sx={{position: {xs: "absolute", sm: 'relative', md: "relative"}, zIndex: 20, overflowX: 'hidder'}}>
-      
+    <Drawer
+      variant="permanent"
+      open={open}
+      sx={{
+        position: { xs: "absolute", sm: "relative", md: "relative" },
+        zIndex: 20,
+        overflowX: "hidder",
+      }}
+    >
       <Toolbar
         sx={{
           display: "flex",
@@ -76,24 +80,52 @@ export default function AppDrawer() {
           justifyContent: "flex-start",
           position: "relative",
           px: [1],
+          borderBottom: (t) => `1px solid ${t.palette.divider}`,
         }}
       >
-        <img src={logoApp} className="logo-drawer" alt="888" onClick={toggleDrawer}/>
+        <Box
+          component="img"
+          src={logoSrc}
+          className="logo-drawer"
+          alt="QuantumLots"
+          onClick={toggleDrawer}
+          sx={{ cursor: "pointer" }}
+        />
         {open && (
-          <Box sx={{ marginLeft: 8 }}>
-            <Typography variant="h6">{randomDrawerName}</Typography>
+          <Box sx={{ marginLeft: 8, minWidth: 0, pr: 3 }}>
+            {trimmedTitle !== "" ? (
+              <Typography variant="h6" noWrap>
+                {trimmedTitle}
+              </Typography>
+            ) : (
+              <Box
+                component="img"
+                src={defaultTitle}
+                alt="QuantumLots"
+                sx={{ height: 26, maxWidth: 140, objectFit: "contain", display: "block" }}
+              />
+            )}
           </Box>
         )}
-   
-        <IconButton onClick={toggleDrawer} sx={{position: "absolute", right: -5, padding: 0, margin: 0}}>
+        <IconButton
+          onClick={toggleDrawer}
+          sx={{ position: "absolute", right: -5, padding: 0, margin: 0, cursor: "pointer" }}
+        >
           {open ? <ChevronLeftIcon /> : <ChevronRight />}
         </IconButton>
       </Toolbar>
       <Divider />
-      <List component="nav" sx={{position: {xs: "relative", sm: "relative"}, zIndex: 100, display: {xs: open ? 'block' : 'none', sm: 'block'}}}>
-        <MenuItems onClick={() => isSm ? setOpen(false) : null}/>
+      <List
+        component="nav"
+        sx={{
+          position: { xs: "relative", sm: "relative" },
+          zIndex: 100,
+          display: { xs: open ? "block" : "none", sm: "block" },
+          py: 1,
+        }}
+      >
+        <MenuItems onClick={() => (isSm ? setOpen(false) : null)} />
         <Divider sx={{ my: 1 }} />
-        {/* {secondaryListItems} */}
         <Link to={"/logout"}>
           <ListItemButton>
             <ListItemIcon>

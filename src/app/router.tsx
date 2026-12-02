@@ -14,6 +14,7 @@ import FaceAuthFaceDetection from "../views/face-auth-face-detection";
 import DashboardContent from "../views/dashboard-view";
 import QrArriveView from "../views/qr-arrive-view";
 import SettingsView from "../views/settings-view";
+import BrandingSettingsPage from "../features/branding/pages/branding-settings-page";
 import TwilioNumbersView from "../views/twilio-numbers-view";
 import OfficeLevelView from "../views/office-level-view";
 import StepByWeekReportsView from "../views/steps-by-weeks-report-view";
@@ -111,6 +112,7 @@ const router = createBrowserRouter([
       { path: "face-auth-cam-face", element: <FaceAuthFaceDetection /> },
       { path: "log-arrive", element: <QrArriveView /> },
       { path: "settings", element: <SettingsView /> },
+      { path: "branding", element: <BrandingSettingsPage /> },
       { path: "steps-week-stats", element: <StepByWeekReportsView /> },
       { path: "audits", element: <AuditsPage /> },
       { path: "ceo-leads-resume", element: <CeoLeadsResumePage /> },

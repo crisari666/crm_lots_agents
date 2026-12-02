@@ -7,6 +7,7 @@ import { RouterProvider } from "react-router-dom"
 import router from "./app/router"
 import { LocalizationProvider } from "@mui/x-date-pickers"
 import { AdapterMoment } from "@mui/x-date-pickers/AdapterMoment"
+import AppThemeProvider from "./app/themes/app-theme-provider"
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker
@@ -24,7 +25,9 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   // <React.StrictMode>
     <LocalizationProvider dateAdapter={AdapterMoment}>
       <Provider store={store}>
-        <RouterProvider router={router} />
+        <AppThemeProvider>
+          <RouterProvider router={router} />
+        </AppThemeProvider>
       </Provider>
     </LocalizationProvider>
   // </React.StrictMode>,
