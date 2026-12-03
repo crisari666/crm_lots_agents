@@ -22,6 +22,13 @@ export const metaLeadFormsStrings = {
   formIdHint: "Id numérico del formulario en Meta Lead Ads",
   notes: "Notas (opcional)",
   enabled: "Activo",
+  distributionEnabled: "Distribución por agentes del formulario",
+  distributionHint:
+    "Si está activo, el lead se asigna al ingresar al agente del pool con menos leads de este formulario (cualquier flujo).",
+  distributionUsers: "Agentes del pool",
+  distributionUsersHint: "El número junto al nombre es el total de leads ya asignados en este formulario.",
+  distributionUsersRequired: "Selecciona al menos un agente",
+  chipDistribution: "Pool",
   flowTitle: "¿Cómo deben entrar estos leads?",
   flowImmediateTitle: "Asignación inmediata",
   flowImmediateBody: "El lead se guarda y se asigna a un ventor de inmediato.",

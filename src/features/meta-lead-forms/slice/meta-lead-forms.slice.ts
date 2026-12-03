@@ -34,6 +34,9 @@ export type MetaLeadFormDraft = {
   readonly flowStrategy: MetaLeadFormFlowStrategy
   readonly enabled: boolean
   readonly notes: string
+  readonly leadsDistributionEnabled: boolean
+  readonly distributionUserIds: readonly string[]
+  readonly distributionTotalsByUserId: Readonly<Record<string, number>>
 }
 
 export type MetaLeadAdCampaignDraft = {
@@ -77,7 +80,20 @@ const emptyDraft = (): MetaLeadFormDraft => ({
   flowStrategy: "immediate_assign",
   enabled: true,
   notes: "",
+  leadsDistributionEnabled: false,
+  distributionUserIds: [],
+  distributionTotalsByUserId: {},
 })
+
+function buildDistributionTotals(
+  entries: MetaLeadFormItem["leadsDistribution"] | undefined,
+): Record<string, number> {
+  const map: Record<string, number> = {}
+  for (const entry of entries ?? []) {
+    map[entry.userId] = entry.total
+  }
+  return map
+}
 
 const emptyAdDraft = (): MetaLeadAdCampaignDraft => ({
   campaignId: "",
@@ -230,6 +246,8 @@ export const saveMetaLeadFormThunk = createAsyncThunk<
     flowStrategy: draft.flowStrategy,
     enabled: draft.enabled,
     notes: draft.notes.trim(),
+    leadsDistributionEnabled: draft.leadsDistributionEnabled,
+    distributionUserIds: [...draft.distributionUserIds],
   }
   try {
     if (editingId != null) {
@@ -326,6 +344,9 @@ const metaLeadFormsSlice = createSlice({
         flowStrategy: item.flowStrategy,
         enabled: item.enabled,
         notes: item.notes,
+        leadsDistributionEnabled: item.leadsDistributionEnabled === true,
+        distributionUserIds: (item.leadsDistribution ?? []).map((entry) => entry.userId),
+        distributionTotalsByUserId: buildDistributionTotals(item.leadsDistribution),
       }
       state.error = null
     },

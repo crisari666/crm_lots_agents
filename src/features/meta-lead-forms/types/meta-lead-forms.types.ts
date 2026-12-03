@@ -3,6 +3,12 @@ export type MetaLeadFormFlowStrategy =
   | "lead_conversation"
   | "lead_conversation_v2"
 
+export type MetaLeadFormDistributionEntry = {
+  readonly userId: string
+  readonly leads: readonly string[]
+  readonly total: number
+}
+
 export type MetaLeadFormItem = {
   readonly id: string
   readonly formId: string
@@ -10,6 +16,8 @@ export type MetaLeadFormItem = {
   readonly flowStrategy: MetaLeadFormFlowStrategy
   readonly enabled: boolean
   readonly notes: string
+  readonly leadsDistributionEnabled: boolean
+  readonly leadsDistribution: readonly MetaLeadFormDistributionEntry[]
   readonly createdByOfficeUserId?: string
   readonly createdAt?: string
   readonly updatedAt?: string
@@ -83,6 +91,8 @@ export type CreateMetaLeadFormBody = {
   readonly flowStrategy: MetaLeadFormFlowStrategy
   readonly enabled?: boolean
   readonly notes?: string
+  readonly leadsDistributionEnabled?: boolean
+  readonly distributionUserIds?: readonly string[]
 }
 
 export type UpdateMetaLeadFormBody = {
@@ -91,6 +101,8 @@ export type UpdateMetaLeadFormBody = {
   readonly flowStrategy?: MetaLeadFormFlowStrategy
   readonly enabled?: boolean
   readonly notes?: string
+  readonly leadsDistributionEnabled?: boolean
+  readonly distributionUserIds?: readonly string[]
 }
 
 export type CreateMetaLeadAdCampaignBody = {

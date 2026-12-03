@@ -94,9 +94,12 @@ export default function MetaLeadFormsListCP() {
                   </Typography>
                 ) : null}
               </Box>
-              <Stack direction="row" spacing={1} alignItems="center">
+              <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                 <LeadCountChip count={leadCount} />
                 <FlowChip item={item} />
+                {item.leadsDistributionEnabled ? (
+                  <Chip size="small" variant="outlined" color="info" label={s.chipDistribution} />
+                ) : null}
                 <IconButton
                   size="small"
                   aria-label={s.delete}
