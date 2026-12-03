@@ -29,14 +29,14 @@ import type {
 } from "../types/meta-lead-forms.types"
 
 export type MetaLeadFormDraft = {
-  readonly formId: string
-  readonly formName: string
-  readonly flowStrategy: MetaLeadFormFlowStrategy
-  readonly enabled: boolean
-  readonly notes: string
-  readonly leadsDistributionEnabled: boolean
-  readonly distributionUserIds: readonly string[]
-  readonly distributionTotalsByUserId: Readonly<Record<string, number>>
+  formId: string
+  formName: string
+  flowStrategy: MetaLeadFormFlowStrategy
+  enabled: boolean
+  notes: string
+  leadsDistributionEnabled: boolean
+  distributionUserIds: string[]
+  distributionTotalsByUserId: Record<string, number>
 }
 
 export type MetaLeadAdCampaignDraft = {

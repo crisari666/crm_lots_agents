@@ -4,23 +4,23 @@ export type MetaLeadFormFlowStrategy =
   | "lead_conversation_v2"
 
 export type MetaLeadFormDistributionEntry = {
-  readonly userId: string
-  readonly leads: readonly string[]
-  readonly total: number
+  userId: string
+  leads: string[]
+  total: number
 }
 
 export type MetaLeadFormItem = {
-  readonly id: string
-  readonly formId: string
-  readonly formName: string
-  readonly flowStrategy: MetaLeadFormFlowStrategy
-  readonly enabled: boolean
-  readonly notes: string
-  readonly leadsDistributionEnabled: boolean
-  readonly leadsDistribution: readonly MetaLeadFormDistributionEntry[]
-  readonly createdByOfficeUserId?: string
-  readonly createdAt?: string
-  readonly updatedAt?: string
+  id: string
+  formId: string
+  formName: string
+  flowStrategy: MetaLeadFormFlowStrategy
+  enabled: boolean
+  notes: string
+  leadsDistributionEnabled: boolean
+  leadsDistribution: MetaLeadFormDistributionEntry[]
+  createdByOfficeUserId?: string
+  createdAt?: string
+  updatedAt?: string
 }
 
 export type MetaLeadFormSettings = {
