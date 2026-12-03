@@ -27,6 +27,9 @@ function ListStepItem({
         {item.isPotentialBuyer ? (
           <Chip size="small" color="info" label="Potential buyer" />
         ) : null}
+        {item.metaCapiEvent ? (
+          <Chip size="small" color="secondary" label={`Meta: ${item.metaCapiEvent}`} />
+        ) : null}
         <Chip
           size="small"
           variant="outlined"

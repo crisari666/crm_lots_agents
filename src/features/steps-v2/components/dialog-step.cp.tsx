@@ -5,8 +5,13 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControl,
   FormControlLabel,
+  FormHelperText,
   IconButton,
+  InputLabel,
+  MenuItem,
+  Select,
   Stack,
   Switch,
   TextField,
@@ -14,7 +19,22 @@ import {
   Typography,
 } from "@mui/material"
 import { useEffect, useMemo, useState } from "react"
-import type { CreateCustomerStepV2Body, CustomerStepV2 } from "../services/customer-steps-v2.service"
+import type {
+  CreateCustomerStepV2Body,
+  CustomerStepV2,
+  MetaCapiStepEvent,
+} from "../services/customer-steps-v2.service"
+
+const META_CAPI_EVENT_OPTIONS: readonly {
+  value: "" | MetaCapiStepEvent
+  label: string
+}[] = [
+  { value: "", label: "None" },
+  { value: "Lead", label: "Lead" },
+  { value: "Contact", label: "Contact (schedule call)" },
+  { value: "Schedule", label: "Schedule (visit land)" },
+  { value: "Purchase", label: "Purchase (payment upload)" },
+] as const
 
 export type DialogStepCpProps = {
   open: boolean
@@ -61,6 +81,7 @@ export default function DialogStepCp({
   const [isActive, setIsActive] = useState(true)
   const [isPotentialBuyer, setIsPotentialBuyer] = useState(false)
   const [ventorMineVisibilityDays, setVentorMineVisibilityDays] = useState("")
+  const [metaCapiEvent, setMetaCapiEvent] = useState<"" | MetaCapiStepEvent>("")
   useEffect(() => {
     setName(selectedStep?.name ?? "")
     setDescription(selectedStep?.description ?? "")
@@ -73,6 +94,7 @@ export default function DialogStepCp({
         ? String(selectedStep.ventorMineVisibilityDays)
         : ""
     )
+    setMetaCapiEvent(selectedStep?.metaCapiEvent ?? "")
   }, [selectedStep, open])
   const hasValidName = useMemo(() => name.trim().length > 0, [name])
   const normalizedColor = useMemo(() => normalizeHexColor(color), [color])
@@ -98,6 +120,7 @@ export default function DialogStepCp({
       isActive,
       isPotentialBuyer,
       ventorMineVisibilityDays: parsedDays,
+      metaCapiEvent: metaCapiEvent === "" ? null : metaCapiEvent,
     })
   }
   return (
@@ -211,6 +234,28 @@ export default function DialogStepCp({
             }
             label="Potential buyer"
           />
+          <FormControl fullWidth>
+            <InputLabel id="meta-capi-event-label">Meta conversion event</InputLabel>
+            <Select
+              labelId="meta-capi-event-label"
+              label="Meta conversion event"
+              value={metaCapiEvent}
+              onChange={(event) =>
+                setMetaCapiEvent(event.target.value as "" | MetaCapiStepEvent)
+              }
+            >
+              {META_CAPI_EVENT_OPTIONS.map((option) => (
+                <MenuItem key={option.value || "none"} value={option.value}>
+                  {option.label}
+                </MenuItem>
+              ))}
+            </Select>
+            <FormHelperText>
+              Lead, Contact, and Schedule fire when a customer moves to this step.
+              Purchase fires when a payment is uploaded (project sale value); mapping
+              here is for catalog association only.
+            </FormHelperText>
+          </FormControl>
         </Stack>
       </DialogContent>
       <DialogActions>

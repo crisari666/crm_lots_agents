@@ -1,5 +1,7 @@
 import { customersMsAxios } from "../../../app/customers-ms-http"
 
+export type MetaCapiStepEvent = "Lead" | "Contact" | "Schedule" | "Purchase"
+
 export type CustomerStepV2 = {
   id: string
   name: string
@@ -9,6 +11,7 @@ export type CustomerStepV2 = {
   isActive: boolean
   isPotentialBuyer: boolean
   ventorMineVisibilityDays?: number
+  metaCapiEvent?: MetaCapiStepEvent
   createdAt: string
   updatedAt: string
 }
@@ -22,6 +25,8 @@ export type CreateCustomerStepV2Body = {
   isPotentialBuyer?: boolean
   /** Positive days, or `null` to clear (API falls back to 30). */
   ventorMineVisibilityDays?: number | null
+  /** Meta CAPI event mapping, or `null` to clear. */
+  metaCapiEvent?: MetaCapiStepEvent | null
 }
 
 export type UpdateCustomerStepV2Body = Partial<CreateCustomerStepV2Body>
