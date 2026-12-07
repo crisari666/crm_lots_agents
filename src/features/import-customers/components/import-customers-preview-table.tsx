@@ -156,7 +156,7 @@ export default function ImportCustomersPreviewTable() {
           data={previewRows}
           components={VirtuosoTableComponents}
           fixedHeaderContent={() => (
-            <TableRow style={{ backgroundColor: "white" }}>
+            <TableRow sx={{ bgcolor: "background.paper" }}>
               <TableCell>{s.colName}</TableCell>
               <TableCell>{s.colPhone}</TableCell>
               <TableCell>{s.colEmail}</TableCell>

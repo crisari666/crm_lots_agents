@@ -65,9 +65,18 @@ export function createQuantumLotsTheme(mode: QuantumLotsThemeMode = "dark"): The
     components: {
       MuiCssBaseline: {
         styleOverrides: {
+          html: {
+            colorScheme: mode,
+            backgroundColor: isDark ? brand.backgroundDark : brand.backgroundLight,
+          },
           body: {
             backgroundColor: isDark ? brand.backgroundDark : brand.backgroundLight,
             color: isDark ? brand.textDark : brand.textLight,
+          },
+          "#root": {
+            backgroundColor: isDark ? brand.backgroundDark : brand.backgroundLight,
+            color: isDark ? brand.textDark : brand.textLight,
+            minHeight: "100%",
           },
         },
       },

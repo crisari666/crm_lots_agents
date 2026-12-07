@@ -1,17 +1,19 @@
+html {
+  color-scheme: dark;
+}
+
 html,
 body,
 #root {
   min-height: 100%;
   min-height: 100vh;
   margin: 0;
-  background-color: #0b1220;
 }
 
 body {
   font-family: "Fira Sans", "Helvetica", "Arial", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: #f8fafc;
 }
 
 code {
