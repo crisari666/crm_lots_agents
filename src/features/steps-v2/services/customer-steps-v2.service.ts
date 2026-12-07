@@ -6,6 +6,8 @@ export type CustomerStepV2 = {
   id: string
   name: string
   description?: string
+  /** Shared group/category label for related steps. */
+  group?: string
   order: number
   color?: string
   isActive: boolean
@@ -19,6 +21,8 @@ export type CustomerStepV2 = {
 export type CreateCustomerStepV2Body = {
   name: string
   description?: string
+  /** Group label, or `null` to clear on update. */
+  group?: string | null
   order?: number
   color?: string
   isActive?: boolean
