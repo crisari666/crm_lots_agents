@@ -1,4 +1,5 @@
 import {
+  Autocomplete,
   Box,
   Button,
   Dialog,
@@ -40,6 +41,8 @@ export type DialogStepCpProps = {
   open: boolean
   selectedStep: CustomerStepV2 | null
   saving: boolean
+  /** Existing group names from the catalog (for freeSolo suggestions). */
+  groupOptions?: string[]
   onClose: () => void
   onSubmit: (payload: CreateCustomerStepV2Body) => Promise<void>
 }
@@ -70,12 +73,14 @@ export default function DialogStepCp({
   open,
   selectedStep,
   saving,
+  groupOptions = [],
   onClose,
   onSubmit,
 }: DialogStepCpProps) {
   const isEditMode = selectedStep !== null
   const [name, setName] = useState("")
   const [description, setDescription] = useState("")
+  const [group, setGroup] = useState("")
   const [order, setOrder] = useState("0")
   const [color, setColor] = useState("")
   const [isActive, setIsActive] = useState(true)
@@ -85,6 +90,7 @@ export default function DialogStepCp({
   useEffect(() => {
     setName(selectedStep?.name ?? "")
     setDescription(selectedStep?.description ?? "")
+    setGroup(selectedStep?.group ?? "")
     setOrder(String(selectedStep?.order ?? 0))
     setColor(selectedStep?.color ?? "")
     setIsActive(selectedStep?.isActive ?? true)
@@ -112,9 +118,11 @@ export default function DialogStepCp({
     if (!hasValidDays) {
       return
     }
+    const trimmedGroup = group.trim()
     await onSubmit({
       name: name.trim(),
       description: description.trim() || undefined,
+      group: trimmedGroup === "" ? null : trimmedGroup,
       order: Number.isFinite(parsedOrder) ? parsedOrder : 0,
       color: isValidHexColor(normalizedColor) ? normalizedColor : undefined,
       isActive,
@@ -140,6 +148,19 @@ export default function DialogStepCp({
             onChange={(event) => setDescription(event.target.value)}
             multiline
             minRows={2}
+          />
+          <Autocomplete
+            freeSolo
+            options={groupOptions}
+            inputValue={group}
+            onInputChange={(_, value) => setGroup(value)}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Grupo"
+                helperText="Optional one-off assign. Use Create group to pick multiple children at once."
+              />
+            )}
           />
           <TextField
             label="Order"

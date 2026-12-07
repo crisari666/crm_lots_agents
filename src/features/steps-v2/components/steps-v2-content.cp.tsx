@@ -1,7 +1,11 @@
 import { Alert, Box, Typography } from "@mui/material"
 import axios from "axios"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import DialogStepCp from "./dialog-step.cp"
+import DialogStepGroupCp, {
+  type StepGroupInitialState,
+  type StepGroupSubmitPayload,
+} from "./dialog-step-group.cp"
 import ListStepCp from "./list-step.cp"
 import StepsV2ControlsCp from "./steps-v2-controls.cp"
 import {
@@ -31,6 +35,8 @@ export default function StepsV2ContentCp() {
   const [saving, setSaving] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [selectedStep, setSelectedStep] = useState<CustomerStepV2 | null>(null)
+  const [groupDialogOpen, setGroupDialogOpen] = useState(false)
+  const [editingGroup, setEditingGroup] = useState<StepGroupInitialState | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const loadSteps = useCallback(async (): Promise<void> => {
     setLoading(true)
@@ -62,6 +68,24 @@ export default function StepsV2ContentCp() {
     setDialogOpen(false)
     setSelectedStep(null)
   }
+  const openCreateGroupDialog = (): void => {
+    setEditingGroup(null)
+    setGroupDialogOpen(true)
+  }
+  const openEditGroupDialog = (groupName: string): void => {
+    const childIds = items
+      .filter((step) => (step.group?.trim() ?? "") === groupName)
+      .map((step) => step.id)
+    setEditingGroup({ name: groupName, childIds })
+    setGroupDialogOpen(true)
+  }
+  const closeGroupDialog = (): void => {
+    if (saving) {
+      return
+    }
+    setGroupDialogOpen(false)
+    setEditingGroup(null)
+  }
   const submitDialog = async (payload: CreateCustomerStepV2Body): Promise<void> => {
     setSaving(true)
     setErrorMessage(null)
@@ -80,6 +104,46 @@ export default function StepsV2ContentCp() {
       setSaving(false)
     }
   }
+  const submitGroupDialog = async (payload: StepGroupSubmitPayload): Promise<void> => {
+    setSaving(true)
+    setErrorMessage(null)
+    try {
+      const nextName = payload.name.trim()
+      const selectedIdSet = new Set(payload.childIds)
+      const previousName = editingGroup?.name.trim() ?? ""
+      const previousMembers =
+        previousName !== ""
+          ? items.filter((step) => (step.group?.trim() ?? "") === previousName)
+          : []
+      const patches: Array<Promise<CustomerStepV2>> = []
+      for (const stepId of payload.childIds) {
+        patches.push(updateCustomerStepV2(stepId, { group: nextName }))
+      }
+      for (const step of previousMembers) {
+        if (!selectedIdSet.has(step.id)) {
+          patches.push(updateCustomerStepV2(step.id, { group: null }))
+        }
+      }
+      await Promise.all(patches)
+      setGroupDialogOpen(false)
+      setEditingGroup(null)
+      await loadSteps()
+    } catch (error: unknown) {
+      setErrorMessage(readAxiosMessage(error, "Could not save group."))
+    } finally {
+      setSaving(false)
+    }
+  }
+  const groupOptions = useMemo(() => {
+    const names = new Set<string>()
+    for (const item of items) {
+      const trimmed = item.group?.trim()
+      if (trimmed) {
+        names.add(trimmed)
+      }
+    }
+    return Array.from(names).sort((a, b) => a.localeCompare(b))
+  }, [items])
   return (
     <Box>
       <Typography variant="h4" sx={{ mb: 2 }}>
@@ -90,14 +154,31 @@ export default function StepsV2ContentCp() {
           {errorMessage}
         </Alert>
       ) : null}
-      <StepsV2ControlsCp onAddStep={openCreateDialog} />
-      <ListStepCp items={items} loading={loading} onSelectStep={openUpdateDialog} />
+      <StepsV2ControlsCp
+        onAddStep={openCreateDialog}
+        onCreateGroup={openCreateGroupDialog}
+      />
+      <ListStepCp
+        items={items}
+        loading={loading}
+        onSelectStep={openUpdateDialog}
+        onEditGroup={openEditGroupDialog}
+      />
       <DialogStepCp
         open={dialogOpen}
         selectedStep={selectedStep}
         saving={saving}
+        groupOptions={groupOptions}
         onClose={closeDialog}
         onSubmit={submitDialog}
+      />
+      <DialogStepGroupCp
+        open={groupDialogOpen}
+        saving={saving}
+        steps={items}
+        initialGroup={editingGroup}
+        onClose={closeGroupDialog}
+        onSubmit={submitGroupDialog}
       />
     </Box>
   )
