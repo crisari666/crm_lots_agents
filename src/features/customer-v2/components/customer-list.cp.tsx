@@ -27,6 +27,10 @@ import type { FilterFormState } from "../types/filter-form.types"
 import { aggregateStepsFromListItems } from "../utils/aggregate-steps-from-list-items"
 import { buildCustomerListQueryParams } from "../utils/build-customer-list-query"
 import { resolveCustomerListScopeUserIds } from "../business-logic/resolve-customer-list-scope-user-ids"
+import {
+  listCustomerStepsV2,
+  type CustomerStepV2,
+} from "../../steps-v2/services/customer-steps-v2.service"
 import CustomerDetailDialogCP from "./customer-detail-dialog.cp"
 import CustomerListItemCP from "./customer-list-item.cp"
 import { fetchUsersThunk } from "../../users-list/slice/user-list.slice"
@@ -75,6 +79,7 @@ export default function CustomerListCP({
 
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(50)
+  const [steps, setSteps] = useState<CustomerStepV2[]>([])
   const { visibility, isVisible, setColumnVisible, visibleCount } = useTableColumnVisibility({
     storageKey: COLUMN_VISIBILITY_STORAGE_KEY,
     defaultVisibility: CUSTOMER_DEFAULT_VISIBILITY,
@@ -90,6 +95,18 @@ export default function CustomerListCP({
       }),
     [applied.officeId, currentUser, usersFromSlice],
   )
+
+  useEffect(() => {
+    void listCustomerStepsV2()
+      .then((list) => {
+        if (Array.isArray(list)) {
+          setSteps(list)
+        }
+      })
+      .catch(() => {
+        setSteps([])
+      })
+  }, [])
 
   const userById = useMemo(() => {
     const map = new Map<string, UserInterface>()
@@ -109,12 +126,12 @@ export default function CustomerListCP({
 
   const load = useCallback(async () => {
     const params = {
-      ...buildCustomerListQueryParams(applied, { scopeUserIds }),
+      ...buildCustomerListQueryParams(applied, { scopeUserIds, steps }),
       limit: rowsPerPage,
       skip: page * rowsPerPage,
     }
     await dispatch(fetchCustomerListAdminThunk(params))
-  }, [applied, page, rowsPerPage, dispatch, scopeUserIds])
+  }, [applied, page, rowsPerPage, dispatch, scopeUserIds, steps])
 
   useEffect(() => {
     void load()

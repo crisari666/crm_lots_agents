@@ -67,6 +67,8 @@ export type ListCustomersAdminParams = {
   search?: string
   /** Filter list to customers currently on this pipeline step. */
   customerStepId?: string
+  /** Filter list to customers whose step is in this list (group expansion). */
+  customerStepIds?: string[]
   /** Filter list to customers with this id in interestedProjects. */
   projectId?: string
   limit?: number

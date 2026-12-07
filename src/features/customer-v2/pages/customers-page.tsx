@@ -24,6 +24,7 @@ export default function CustomersPage() {
       assignedTo: draft.assignedTo,
       createdBy: draft.createdBy,
       search: draft.search,
+      customerStepGroup: draft.customerStepGroup,
       customerStepId: draft.customerStepId,
       projectId: draft.projectId,
     })

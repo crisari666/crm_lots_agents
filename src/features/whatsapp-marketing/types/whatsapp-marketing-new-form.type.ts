@@ -1,4 +1,5 @@
 import type { FilterFormState } from "../../customer-v2/types/filter-form.types"
+import type { CustomerStepV2 } from "../../steps-v2/services/customer-steps-v2.service"
 import type {
   WhatsappMarketingAudienceMode,
   WhatsappMarketingCampaignType,
@@ -19,6 +20,7 @@ export type WhatsappMarketingNewFormSnapshot = {
   readonly audienceMode: WhatsappMarketingAudienceMode
   readonly applied: FilterFormState
   readonly selectedStepIds: readonly string[]
+  readonly steps: readonly CustomerStepV2[]
   readonly manualCustomerIds: readonly string[]
   readonly preserveStepIds: readonly string[]
   readonly advanceStepId: string

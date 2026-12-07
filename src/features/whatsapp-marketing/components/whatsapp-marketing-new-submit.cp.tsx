@@ -79,7 +79,11 @@ export default function WhatsappMarketingNewSubmitCP() {
         audienceMode: form.audienceMode,
         audienceFilter:
           form.audienceMode !== "manual"
-            ? buildMarketingAudienceFilterBody(form.applied, [...form.selectedStepIds])
+            ? buildMarketingAudienceFilterBody(
+                form.applied,
+                [...form.selectedStepIds],
+                form.steps,
+              )
             : undefined,
         manualCustomerIds:
           form.audienceMode !== "filter" ? [...form.manualCustomerIds] : undefined,

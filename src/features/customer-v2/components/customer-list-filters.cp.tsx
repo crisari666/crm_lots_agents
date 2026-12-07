@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useMemo } from "react"
 import {
   Autocomplete,
   Box,
@@ -47,6 +47,41 @@ export default function CustomerListFiltersCP({
 }: CustomerListFiltersCPProps) {
   const clearDateFilters = () => {
     setDraft((prev) => ({ ...prev, createdFrom: null, createdTo: null }))
+  }
+
+  const groupOptions = useMemo(() => {
+    const names = new Set<string>()
+    for (const step of steps) {
+      const trimmed = step.group?.trim()
+      if (trimmed) {
+        names.add(trimmed)
+      }
+    }
+    return Array.from(names).sort((a, b) => a.localeCompare(b))
+  }, [steps])
+
+  const stepsForSelect = useMemo(() => {
+    const selectedGroup = draft.customerStepGroup.trim()
+    if (selectedGroup === "") {
+      return steps
+    }
+    return steps.filter((step) => (step.group?.trim() ?? "") === selectedGroup)
+  }, [draft.customerStepGroup, steps])
+
+  const onGroupChange = (e: SelectChangeEvent<string>) => {
+    const nextGroup = e.target.value
+    setDraft((prev) => {
+      const currentStep = steps.find((step) => step.id === prev.customerStepId)
+      const stepStillValid =
+        nextGroup === "" ||
+        (currentStep !== undefined &&
+          (currentStep.group?.trim() ?? "") === nextGroup)
+      return {
+        ...prev,
+        customerStepGroup: nextGroup,
+        customerStepId: stepStillValid ? prev.customerStepId : "",
+      }
+    })
   }
 
   const onStepChange = (e: SelectChangeEvent<string>) => {
@@ -195,6 +230,28 @@ export default function CustomerListFiltersCP({
               size="small"
             />
           </Box>
+          <FormControl size="small" sx={{ minWidth: { xs: "100%", sm: 200 } }}>
+            <InputLabel id="customer-v2-step-group-filter-label">Grupo</InputLabel>
+            <Select
+              labelId="customer-v2-step-group-filter-label"
+              label="Grupo"
+              value={draft.customerStepGroup}
+              onChange={onGroupChange}
+              sx={{
+                cursor: "pointer",
+                transition: "background-color 200ms ease",
+              }}
+            >
+              <MenuItem value="">
+                <em>Todos los grupos</em>
+              </MenuItem>
+              {groupOptions.map((groupName) => (
+                <MenuItem key={groupName} value={groupName}>
+                  {groupName}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
           <FormControl size="small" sx={{ minWidth: { xs: "100%", sm: 220 } }}>
             <InputLabel id="customer-v2-step-filter-label">Paso CRM</InputLabel>
             <Select
@@ -202,45 +259,58 @@ export default function CustomerListFiltersCP({
               label="Paso CRM"
               value={draft.customerStepId}
               onChange={onStepChange}
+              sx={{
+                cursor: "pointer",
+                transition: "background-color 200ms ease",
+              }}
             >
               <MenuItem value="">
-                <em>Todos los pasos</em>
+                <em>
+                  {draft.customerStepGroup.trim() !== ""
+                    ? "Todos los pasos del grupo"
+                    : "Todos los pasos"}
+                </em>
               </MenuItem>
-              {steps.map((step) => (
-                <MenuItem key={step.id} value={step.id}>
-                  <Stack direction="row" alignItems="center" spacing={1} sx={{ py: 0.25 }}>
-                    {step.color?.trim() ? (
-                      <Box
-                        component="span"
-                        sx={{
-                          width: 10,
-                          height: 10,
-                          borderRadius: "50%",
-                          bgcolor: step.color,
-                          flexShrink: 0,
-                          border: 1,
-                          borderColor: "divider",
-                        }}
-                      />
-                    ) : (
-                      <Box
-                        component="span"
-                        sx={{
-                          width: 10,
-                          height: 10,
-                          borderRadius: "50%",
-                          bgcolor: "action.disabledBackground",
-                          flexShrink: 0,
-                        }}
-                      />
-                    )}
-                    <Typography variant="body2" component="span">
-                      {step.name}
-                      {!step.isActive ? " (inactivo)" : ""}
-                    </Typography>
-                  </Stack>
-                </MenuItem>
-              ))}
+              {stepsForSelect.map((step) => {
+                const groupLabel = step.group?.trim()
+                const showGroupPrefix =
+                  draft.customerStepGroup.trim() === "" && Boolean(groupLabel)
+                return (
+                  <MenuItem key={step.id} value={step.id}>
+                    <Stack direction="row" alignItems="center" spacing={1} sx={{ py: 0.25 }}>
+                      {step.color?.trim() ? (
+                        <Box
+                          component="span"
+                          sx={{
+                            width: 10,
+                            height: 10,
+                            borderRadius: "50%",
+                            bgcolor: step.color,
+                            flexShrink: 0,
+                            border: 1,
+                            borderColor: "divider",
+                          }}
+                        />
+                      ) : (
+                        <Box
+                          component="span"
+                          sx={{
+                            width: 10,
+                            height: 10,
+                            borderRadius: "50%",
+                            bgcolor: "action.disabledBackground",
+                            flexShrink: 0,
+                          }}
+                        />
+                      )}
+                      <Typography variant="body2" component="span">
+                        {showGroupPrefix ? `${groupLabel} · ${step.name}` : step.name}
+                        {!step.isActive ? " (inactivo)" : ""}
+                      </Typography>
+                    </Stack>
+                  </MenuItem>
+                )
+              })}
             </Select>
           </FormControl>
           <ProjectFilterAutocompleteCP

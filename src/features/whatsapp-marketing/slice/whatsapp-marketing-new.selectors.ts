@@ -80,6 +80,7 @@ export const selectWhatsappMarketingNewFormSnapshot = createSelector(
     audienceMode: form.audienceMode,
     applied: form.applied,
     selectedStepIds: form.selectedStepIds,
+    steps: form.steps,
     manualCustomerIds: form.manualPicks.map((pick) => pick.id),
     preserveStepIds: form.preserveStepIds,
     advanceStepId: form.advanceStepId,
@@ -170,13 +171,20 @@ export const selectWhatsappMarketingAudiencePreviewBody = createSelector(
     selectNewCampaignApplied,
     selectNewCampaignSelectedStepIds,
     selectNewCampaignManualPicks,
+    selectNewCampaignSteps,
   ],
-  (audienceMode, applied, selectedStepIds, manualPicks): AudiencePreviewBody => {
+  (audienceMode, applied, selectedStepIds, manualPicks, steps): AudiencePreviewBody => {
     const manualCustomerIds = manualPicks.map((pick) => pick.id).sort()
     return {
       audienceMode,
       ...(audienceMode !== "manual"
-        ? { audienceFilter: buildMarketingAudienceFilterBody(applied, selectedStepIds) }
+        ? {
+            audienceFilter: buildMarketingAudienceFilterBody(
+              applied,
+              selectedStepIds,
+              steps,
+            ),
+          }
         : {}),
       ...(audienceMode !== "filter" ? { manualCustomerIds } : {}),
     }

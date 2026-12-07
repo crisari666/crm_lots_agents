@@ -17,6 +17,8 @@ export type FilterFormState = {
   /** Office user id who created the customer; empty = all creators. */
   createdBy: string
   search: string
+  /** Empty = all groups; otherwise exact group label from the step catalog. */
+  customerStepGroup: string
   /** Empty = all steps; otherwise Mongo id of catalog step. */
   customerStepId: string
   /** Empty = all projects; otherwise RAG project id in interestedProjects. */
@@ -35,6 +37,7 @@ export function emptyFilters(): FilterFormState {
     officeId: "",
     createdBy: "",
     search: "",
+    customerStepGroup: "",
     customerStepId: "",
     projectId: "",
   }
