@@ -117,7 +117,7 @@ export const leadAssistantStrings = {
   identityInsertVariableAria: (variable: string): string => `Insertar variable ${variable} en el saludo`,
   identityRestoreGreeting: "Restaurar saludo por defecto",
   defaultGreeting:
-    "Hola {{customerName}}, soy {{assistantName}}, asistente virtual comercial de {{businessName}}.",
+    "Hola {{customerName}}, soy {{assistantName}}, el asistente con IA de {{businessName}}. Estoy aquí para guiarte: puedes preguntarme lo que quieras o pedir que te contacte un asesor.",
   identityValidation: {
     assistantNameRequired: "Escribe el nombre de la asistente",
     businessNameRequired: "Escribe el nombre del negocio",
