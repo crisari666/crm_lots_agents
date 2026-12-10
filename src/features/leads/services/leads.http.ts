@@ -1,5 +1,10 @@
 import { customersMsAuthHeaders, customersMsAxios } from "../../../app/customers-ms-http"
-import type { LeadListItem, LeadListPage, ListLeadsParams } from "../types/leads.types"
+import type {
+  LeadListItem,
+  LeadListPage,
+  ListLeadsParams,
+  StartLeadVoiceCallResponse,
+} from "../types/leads.types"
 
 const BASE_PATH = "admin/customer/leads"
 
@@ -31,6 +36,17 @@ export async function convertAdminLead(
   const response = await customersMsAxios.post<LeadListItem>(
     `${BASE_PATH}/${encodeURIComponent(customerId)}/convert`,
     assignToUserId?.trim() ? { assignToUserId: assignToUserId.trim() } : {},
+    auth()
+  )
+  return response.data
+}
+
+export async function startAdminLeadVoiceCall(
+  customerId: string
+): Promise<StartLeadVoiceCallResponse> {
+  const response = await customersMsAxios.post<StartLeadVoiceCallResponse>(
+    `${BASE_PATH}/${encodeURIComponent(customerId)}/start-voice-call`,
+    {},
     auth()
   )
   return response.data

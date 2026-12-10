@@ -1,4 +1,8 @@
-export type AssignmentTimelineFlowStrategy = "immediate_assign" | "lead_conversation"
+export type AssignmentTimelineFlowStrategy =
+  | "immediate_assign"
+  | "lead_conversation"
+  | "lead_conversation_v2"
+  | "lead_conversation_voice"
 
 export type AssignmentTimelineClockMode = "assignedAt" | "arrivedAt"
 

@@ -1,14 +1,21 @@
 import React from "react"
-import { Box, Button, Chip, Stack, Typography } from "@mui/material"
+import { Box, Chip, IconButton, Stack, Tooltip, Typography } from "@mui/material"
+import { PersonAddAlt1, PhoneInTalk } from "@mui/icons-material"
 import { leadsStrings as s } from "../../../i18n/locales/leads.strings"
 import { canConvertLead } from "../business-logic/can-convert-lead"
+import {
+  hasDialableLeadPhone,
+  isLeadVoiceCallBlocked,
+} from "../business-logic/can-start-lead-voice-call"
 import type { LeadListItem } from "../types/leads.types"
 import LeadsSourceChipCP from "./leads-source-chip.cp"
 
 type Props = {
   lead: LeadListItem
   converting: boolean
+  calling: boolean
   onConvert: () => void
+  onStartVoiceCall: () => void
 }
 
 /**
@@ -17,8 +24,12 @@ type Props = {
 export default function LeadsDetailStripCP({
   lead,
   converting,
+  calling,
   onConvert,
+  onStartVoiceCall,
 }: Props): React.ReactElement {
+  const canDial = hasDialableLeadPhone(lead)
+  const voiceBlocked = isLeadVoiceCallBlocked(lead)
   return (
     <Box
       sx={{
@@ -54,17 +65,40 @@ export default function LeadsDetailStripCP({
             ) : null}
           </Stack>
         </Box>
-        {canConvertLead(lead) ? (
-          <Button
-            variant="contained"
-            size="small"
-            disabled={converting}
-            onClick={onConvert}
-            sx={{ cursor: "pointer", alignSelf: { xs: "stretch", sm: "center" } }}
-          >
-            {s.convert}
-          </Button>
-        ) : null}
+        <Stack direction="row" spacing={0.25} alignItems="center">
+          {canDial ? (
+            <Tooltip title={voiceBlocked ? s.startVoiceBlocked : s.startVoiceAction}>
+              <span>
+                <IconButton
+                  size="small"
+                  color="success"
+                  aria-label={s.startVoiceAction}
+                  disabled={calling || voiceBlocked}
+                  onClick={onStartVoiceCall}
+                  sx={{ cursor: "pointer" }}
+                >
+                  <PhoneInTalk fontSize="small" />
+                </IconButton>
+              </span>
+            </Tooltip>
+          ) : null}
+          {canConvertLead(lead) ? (
+            <Tooltip title={s.convert}>
+              <span>
+                <IconButton
+                  size="small"
+                  color="primary"
+                  aria-label={s.convert}
+                  disabled={converting}
+                  onClick={onConvert}
+                  sx={{ cursor: "pointer" }}
+                >
+                  <PersonAddAlt1 fontSize="small" />
+                </IconButton>
+              </span>
+            </Tooltip>
+          ) : null}
+        </Stack>
       </Stack>
     </Box>
   )

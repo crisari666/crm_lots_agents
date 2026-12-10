@@ -2,6 +2,7 @@ export type MetaLeadFormFlowStrategy =
   | "immediate_assign"
   | "lead_conversation"
   | "lead_conversation_v2"
+  | "lead_conversation_voice"
 
 export type MetaLeadFormDistributionEntry = {
   userId: string

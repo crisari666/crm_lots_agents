@@ -14,7 +14,8 @@ export type LeadSessionSummary = {
   priority?: number
   step?: string
   maxScore?: number
-  flowVersion?: "v1" | "v2"
+  flowVersion?: "v1" | "v2" | "voice"
+  voiceCallStatus?: string
   temperature?: "hot" | "warm" | "cold"
 }
 
@@ -57,6 +58,12 @@ export type LeadListPage = {
   total: number
   page: number
   limit: number
+}
+
+export type StartLeadVoiceCallResponse = {
+  queued: true
+  sessionId: string
+  createdSession: boolean
 }
 
 export type ListLeadsParams = {

@@ -11,6 +11,7 @@ import {
   DialogContentText,
   DialogTitle,
   FormControl,
+  IconButton,
   InputLabel,
   Link as MuiLink,
   MenuItem,
@@ -24,8 +25,15 @@ import {
   TableHead,
   TablePagination,
   TableRow,
+  Tooltip,
   Typography,
 } from "@mui/material"
+import {
+  ChatBubbleOutline,
+  PersonAddAlt1,
+  PersonOutline,
+  PhoneInTalk,
+} from "@mui/icons-material"
 import ProjectChipsCP from "../../../app/components/project-chips.cp"
 import TableColumnPickerCP, {
   type TableColumnPickerOption,
@@ -43,11 +51,17 @@ import {
   upsertLeadConversationItemAct,
 } from "../../lead-conversations/slice/lead-conversations.slice"
 import { canConvertLead } from "../business-logic/can-convert-lead"
+import {
+  hasDialableLeadPhone,
+  isLeadVoiceCallBlocked,
+} from "../business-logic/can-start-lead-voice-call"
 import { mapLeadToConversationItem } from "../business-logic/map-lead-to-conversation-item"
 import {
+  clearLeadsNoticeAct,
   convertLeadThunk,
   fetchLeadsThunk,
   setLeadsPageAct,
+  startLeadVoiceCallThunk,
 } from "../slice/leads.slice"
 import type { LeadListItem } from "../types/leads.types"
 import LeadsDetailStripCP from "./leads-detail-strip.cp"
@@ -85,12 +99,15 @@ export default function LeadsTableCP(): React.ReactElement {
   const loading = useAppSelector((state) => state.leads.loading)
   const error = useAppSelector((state) => state.leads.error)
   const convertingId = useAppSelector((state) => state.leads.convertingId)
+  const callingId = useAppSelector((state) => state.leads.callingId)
+  const actionError = useAppSelector((state) => state.leads.actionError)
   const dialogOpen = useAppSelector((state) => state.customerV2.dialogOpen)
   const users = useAppSelector((state) =>
     state.users.usersOriginal.length > 0 ? state.users.usersOriginal : state.users.users
   )
   const gotUsers = useAppSelector((state) => state.users.gotUsers)
   const [convertTarget, setConvertTarget] = useState<LeadListItem | null>(null)
+  const [voiceCallTarget, setVoiceCallTarget] = useState<LeadListItem | null>(null)
   const [assignToUserId, setAssignToUserId] = useState("")
   const [detailLead, setDetailLead] = useState<LeadListItem | null>(null)
   const { visibility, isVisible, setColumnVisible, visibleCount } = useTableColumnVisibility({
@@ -155,6 +172,14 @@ export default function LeadsTableCP(): React.ReactElement {
         setDetailLead(result.payload)
       }
       void dispatch(fetchLeadsThunk())
+    }
+  }
+
+  const confirmVoiceCall = async (): Promise<void> => {
+    if (!voiceCallTarget) return
+    const result = await dispatch(startLeadVoiceCallThunk(voiceCallTarget.id))
+    if (startLeadVoiceCallThunk.fulfilled.match(result)) {
+      setVoiceCallTarget(null)
     }
   }
 
@@ -249,8 +274,9 @@ export default function LeadsTableCP(): React.ReactElement {
                   {isVisible("form") ? (
                     <TableCell>
                       <Typography
-                        variant="body2"
+                        variant="caption"
                         color={item.metaFormName ? "text.primary" : "text.secondary"}
+                        sx={{ display: "block", lineHeight: 1.3 }}
                       >
                         {item.metaFormName?.trim() || s.formUnknown}
                       </Typography>
@@ -287,33 +313,81 @@ export default function LeadsTableCP(): React.ReactElement {
                     </TableCell>
                   ) : null}
                   <TableCell align="right">
-                    <Stack direction="row" spacing={0.5} justifyContent="flex-end" flexWrap="wrap">
-                      <Button size="small" onClick={() => openDetail(item)} sx={{ cursor: "pointer" }}>
-                        {s.openDetail}
-                      </Button>
-                      {item.leadSession?.sessionId ? (
-                        <Button
+                    <Stack direction="row" spacing={0.25} justifyContent="flex-end" alignItems="center">
+                      <Tooltip title={s.openDetail}>
+                        <IconButton
                           size="small"
-                          onClick={() => openConversation(item)}
+                          aria-label={s.openDetail}
+                          onClick={() => openDetail(item)}
                           sx={{ cursor: "pointer" }}
                         >
-                          {s.openSession}
-                        </Button>
+                          <PersonOutline fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                      {item.leadSession?.sessionId ? (
+                        <Tooltip title={s.openSession}>
+                          <IconButton
+                            size="small"
+                            aria-label={s.openSession}
+                            onClick={() => openConversation(item)}
+                            sx={{ cursor: "pointer" }}
+                          >
+                            <ChatBubbleOutline fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      ) : null}
+                      {hasDialableLeadPhone(item) ? (
+                        <Tooltip
+                          title={
+                            isLeadVoiceCallBlocked(item)
+                              ? s.startVoiceBlocked
+                              : s.startVoiceAction
+                          }
+                        >
+                          <span>
+                            <IconButton
+                              size="small"
+                              color="success"
+                              aria-label={s.startVoiceAction}
+                              disabled={
+                                callingId === item.id || isLeadVoiceCallBlocked(item)
+                              }
+                              onClick={() => {
+                                dispatch(clearLeadsNoticeAct())
+                                setVoiceCallTarget(item)
+                              }}
+                              sx={{ cursor: "pointer" }}
+                            >
+                              <PhoneInTalk fontSize="small" />
+                            </IconButton>
+                          </span>
+                        </Tooltip>
                       ) : null}
                       {canConvertLead(item) ? (
-                        <Button
-                          size="small"
-                          variant="contained"
-                          disabled={convertingId === item.id}
-                          onClick={() => openConvert(item)}
-                          sx={{ cursor: "pointer" }}
-                        >
-                          {s.convert}
-                        </Button>
+                        <Tooltip title={s.convert}>
+                          <span>
+                            <IconButton
+                              size="small"
+                              color="primary"
+                              aria-label={s.convert}
+                              disabled={convertingId === item.id}
+                              onClick={() => openConvert(item)}
+                              sx={{ cursor: "pointer" }}
+                            >
+                              <PersonAddAlt1 fontSize="small" />
+                            </IconButton>
+                          </span>
+                        </Tooltip>
                       ) : item.isPromoted ? (
-                        <Typography variant="caption" color="text.secondary">
-                          {s.promoted}
-                        </Typography>
+                        <Tooltip title={s.promoted}>
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{ px: 0.5, whiteSpace: "nowrap" }}
+                          >
+                            {s.promoted}
+                          </Typography>
+                        </Tooltip>
                       ) : null}
                     </Stack>
                   </TableCell>
@@ -347,7 +421,12 @@ export default function LeadsTableCP(): React.ReactElement {
             <LeadsDetailStripCP
               lead={detailLead}
               converting={convertingId === detailLead.id}
+              calling={callingId === detailLead.id}
               onConvert={() => openConvert(detailLead)}
+              onStartVoiceCall={() => {
+                dispatch(clearLeadsNoticeAct())
+                setVoiceCallTarget(detailLead)
+              }}
             />
           ) : undefined
         }
@@ -374,9 +453,37 @@ export default function LeadsTableCP(): React.ReactElement {
           </FormControl>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setConvertTarget(null)}>Cancelar</Button>
+          <Button onClick={() => setConvertTarget(null)}>{s.cancel}</Button>
           <Button variant="contained" onClick={() => void confirmConvert()} sx={{ cursor: "pointer" }}>
             {s.convert}
+          </Button>
+        </DialogActions>
+      </Dialog>
+      <Dialog
+        open={voiceCallTarget !== null}
+        onClose={callingId ? undefined : () => setVoiceCallTarget(null)}
+      >
+        <DialogTitle>{s.startVoiceTitle}</DialogTitle>
+        <DialogContent>
+          {actionError && voiceCallTarget ? (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {actionError}
+            </Alert>
+          ) : null}
+          <DialogContentText>{s.startVoiceBody}</DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setVoiceCallTarget(null)} disabled={Boolean(callingId)}>
+            {s.cancel}
+          </Button>
+          <Button
+            variant="contained"
+            color="success"
+            disabled={Boolean(callingId)}
+            onClick={() => void confirmVoiceCall()}
+            sx={{ cursor: "pointer" }}
+          >
+            {s.startVoiceConfirm}
           </Button>
         </DialogActions>
       </Dialog>

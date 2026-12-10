@@ -22,6 +22,9 @@ function FlowChip({ item }: { readonly item: MetaLeadFormItem }) {
   if (item.flowStrategy === "lead_conversation_v2") {
     return <Chip size="small" color="success" label={s.chipV2} />
   }
+  if (item.flowStrategy === "lead_conversation_voice") {
+    return <Chip size="small" color="info" label={s.chipVoice} />
+  }
   if (item.flowStrategy === "lead_conversation") {
     return <Chip size="small" color="secondary" label={s.chipQualify} />
   }

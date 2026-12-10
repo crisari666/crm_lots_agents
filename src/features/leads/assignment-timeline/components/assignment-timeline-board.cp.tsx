@@ -33,6 +33,12 @@ function chipColor(event: AssignmentTimelineEvent): string {
   if (event.flowStrategy === "lead_conversation") {
     return "primary.main"
   }
+  if (event.flowStrategy === "lead_conversation_v2") {
+    return "secondary.main"
+  }
+  if (event.flowStrategy === "lead_conversation_voice") {
+    return "info.main"
+  }
   if (event.flowStrategy === "immediate_assign") {
     return "success.main"
   }

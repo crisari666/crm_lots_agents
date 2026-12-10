@@ -6,6 +6,7 @@ import type {
   ListLeadConversationsParams,
   ListLeadConversationsResponse,
   RestartLeadConversationResponse,
+  StartLeadVoiceCallResponse,
 } from "../types/lead-conversations.types"
 
 const BASE_PATH = "admin/customer/lead-conversations/sessions"
@@ -63,6 +64,15 @@ export async function restartLeadConversation(
 ): Promise<RestartLeadConversationResponse> {
   const response = await customersMsAxios.post<RestartLeadConversationResponse>(
     `${sessionPath(sessionId)}/restart`,
+    {},
+    auth()
+  )
+  return response.data
+}
+
+export async function startLeadVoiceCall(sessionId: string): Promise<StartLeadVoiceCallResponse> {
+  const response = await customersMsAxios.post<StartLeadVoiceCallResponse>(
+    `${sessionPath(sessionId)}/start-voice-call`,
     {},
     auth()
   )

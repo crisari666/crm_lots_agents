@@ -212,6 +212,9 @@ export default function LeadConversationsTableCP(): React.ReactElement {
                       {item.flowVersion === "v2" ? (
                         <Chip size="small" color="success" label={s.flowChipV2} />
                       ) : null}
+                      {item.flowVersion === "voice" ? (
+                        <Chip size="small" color="info" label={s.flowChipVoice} />
+                      ) : null}
                       {item.temperature ? (
                         <LeadConversationTemperatureChipCP temperature={item.temperature} />
                       ) : null}

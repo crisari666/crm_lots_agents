@@ -2,13 +2,14 @@ import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/tool
 import axios from "axios"
 import { leadsStrings as s } from "../../../i18n/locales/leads.strings"
 import { listMetaLeadForms } from "../../meta-lead-forms/services/meta-lead-forms.http"
-import { convertAdminLead, listAdminLeads } from "../services/leads.http"
+import { convertAdminLead, listAdminLeads, startAdminLeadVoiceCall } from "../services/leads.http"
 import type {
   LeadFormOption,
   LeadLifecycleStatus,
   LeadListItem,
   LeadSource,
   ListLeadsParams,
+  StartLeadVoiceCallResponse,
 } from "../types/leads.types"
 
 const DEFAULT_LIMIT = 50
@@ -34,6 +35,7 @@ export type LeadsState = {
   formOptions: LeadFormOption[]
   formOptionsLoaded: boolean
   convertingId: string | null
+  callingId: string | null
   actionNotice: string | null
   actionError: string | null
 }
@@ -57,6 +59,7 @@ const initialState: LeadsState = {
   formOptions: [],
   formOptionsLoaded: false,
   convertingId: null,
+  callingId: null,
   actionNotice: null,
   actionError: null,
 }
@@ -131,6 +134,20 @@ export const convertLeadThunk = createAsyncThunk(
   }
 )
 
+export const startLeadVoiceCallThunk = createAsyncThunk<
+  StartLeadVoiceCallResponse,
+  string,
+  { rejectValue: string }
+>("leads/startVoiceCall", async (customerId, { dispatch, rejectWithValue }) => {
+  try {
+    const result = await startAdminLeadVoiceCall(customerId)
+    void dispatch(fetchLeadsThunk())
+    return result
+  } catch (err: unknown) {
+    return rejectWithValue(axiosMessage(err, s.startVoiceError))
+  }
+})
+
 const leadsSlice = createSlice({
   name: "leads",
   initialState,
@@ -185,6 +202,18 @@ const leadsSlice = createSlice({
       .addCase(convertLeadThunk.rejected, (state, action) => {
         state.convertingId = null
         state.actionError = (action.payload as string) ?? s.convertError
+      })
+      .addCase(startLeadVoiceCallThunk.pending, (state, action) => {
+        state.callingId = action.meta.arg
+        state.actionError = null
+      })
+      .addCase(startLeadVoiceCallThunk.fulfilled, (state) => {
+        state.callingId = null
+        state.actionNotice = s.startVoiceQueued
+      })
+      .addCase(startLeadVoiceCallThunk.rejected, (state, action) => {
+        state.callingId = null
+        state.actionError = action.payload ?? s.startVoiceError
       })
   },
 })

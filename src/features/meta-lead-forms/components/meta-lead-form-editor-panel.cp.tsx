@@ -150,9 +150,17 @@ export default function MetaLeadFormEditorPanelCP() {
               body={s.flowV2Body}
               onSelect={() => dispatch(patchDraftAct({ flowStrategy: "lead_conversation_v2" }))}
             />
+            <FlowCard
+              strategy="lead_conversation_voice"
+              selected={draft.flowStrategy === "lead_conversation_voice"}
+              title={s.flowVoiceTitle}
+              body={s.flowVoiceBody}
+              onSelect={() => dispatch(patchDraftAct({ flowStrategy: "lead_conversation_voice" }))}
+            />
           </Stack>
           {draft.flowStrategy === "lead_conversation_v2" ? <MetaLeadFormV2ReadinessCP /> : null}
-          {draft.flowStrategy === "lead_conversation" ? (
+          {draft.flowStrategy === "lead_conversation" ||
+          draft.flowStrategy === "lead_conversation_voice" ? (
             <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.5 }}>
               {s.settingsBody} ({delayMinutes} {s.settingsMinutes.toLowerCase()})
             </Typography>

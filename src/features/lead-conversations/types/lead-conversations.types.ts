@@ -1,6 +1,6 @@
 import type { LeadProfile, LeadProfileStage, LeadTemperature } from "../../lead-assistant/types/lead-assistant.types"
 
-export type LeadConversationFlowVersion = "v1" | "v2"
+export type LeadConversationFlowVersion = "v1" | "v2" | "voice"
 
 export type LeadConversationFlowFilter = LeadConversationFlowVersion | ""
 
@@ -15,8 +15,24 @@ export type LeadConversationStep =
   | "scheduled"
   | "closed"
   | "v2_conversation"
+  | "voice_conversation"
 
 export type LeadConversationStatus = "active" | "scheduled" | "disqualified" | "abandoned"
+
+export type LeadVoiceCallStatus =
+  | "scheduled"
+  | "dialing"
+  | "in_progress"
+  | "booked"
+  | "declined"
+  | "voicemail"
+  | "failed"
+  | "completed"
+
+export type StartLeadVoiceCallResponse = {
+  queued: true
+  sessionId: string
+}
 
 /** customers-ms `GET admin/customer/lead-conversations/sessions` row. */
 export type LeadConversationListItem = {
@@ -36,6 +52,8 @@ export type LeadConversationListItem = {
   startedAt?: string
   /** Absent on legacy rows → treated as v1. */
   flowVersion?: LeadConversationFlowVersion
+  /** Present when `flowVersion === 'voice'`. */
+  voiceCallStatus?: LeadVoiceCallStatus
   temperature?: LeadTemperature
   stage?: LeadProfileStage
   profile?: LeadProfile

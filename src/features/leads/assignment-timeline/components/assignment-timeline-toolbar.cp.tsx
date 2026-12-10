@@ -104,6 +104,8 @@ export default function AssignmentTimelineToolbarCP() {
           <MenuItem value="">{s.timelineFlowAll}</MenuItem>
           <MenuItem value="immediate_assign">{s.timelineFlowImmediate}</MenuItem>
           <MenuItem value="lead_conversation">{s.timelineFlowConversation}</MenuItem>
+          <MenuItem value="lead_conversation_v2">{s.timelineFlowV2}</MenuItem>
+          <MenuItem value="lead_conversation_voice">{s.timelineFlowVoice}</MenuItem>
         </Select>
       </FormControl>
       <ToggleButtonGroup

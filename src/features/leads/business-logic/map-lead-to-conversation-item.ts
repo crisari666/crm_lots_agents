@@ -23,6 +23,7 @@ const STEPS: ReadonlySet<string> = new Set([
   "scheduled",
   "closed",
   "v2_conversation",
+  "voice_conversation",
 ])
 
 const DEFAULT_MAX_SCORE = 10
@@ -55,6 +56,12 @@ export function mapLeadToConversationItem(lead: LeadListItem): LeadConversationL
     maxScore: lead.leadSession?.maxScore ?? DEFAULT_MAX_SCORE,
     priority: lead.leadSession?.priority ?? 1,
     ...(lead.leadSession?.flowVersion ? { flowVersion: lead.leadSession.flowVersion } : {}),
+    ...(lead.leadSession?.voiceCallStatus
+      ? {
+          voiceCallStatus: lead.leadSession
+            .voiceCallStatus as LeadConversationListItem["voiceCallStatus"],
+        }
+      : {}),
     ...(lead.leadSession?.temperature ? { temperature: lead.leadSession.temperature } : {}),
   }
 }

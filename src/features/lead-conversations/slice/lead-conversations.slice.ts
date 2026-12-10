@@ -7,6 +7,7 @@ import {
   listLeadConversationMessages,
   listLeadConversations,
   restartLeadConversation,
+  startLeadVoiceCall,
 } from "../services/lead-conversations.http"
 import type { LeadScheduledCall } from "../../leads/types/leads.types"
 import type {
@@ -19,6 +20,7 @@ import type {
   LeadConversationStep,
   ListLeadConversationsResponse,
   RestartLeadConversationResponse,
+  StartLeadVoiceCallResponse,
 } from "../types/lead-conversations.types"
 
 type LeadConversationsFilters = {
@@ -177,6 +179,21 @@ export const restartLeadConversationThunk = createAsyncThunk<
   }
 })
 
+export const startLeadVoiceCallThunk = createAsyncThunk<
+  StartLeadVoiceCallResponse,
+  string,
+  { rejectValue: string }
+>("leadConversations/startVoiceCall", async (sessionId, { dispatch, rejectWithValue }) => {
+  try {
+    const result = await startLeadVoiceCall(sessionId)
+    void dispatch(fetchLeadConversationsThunk())
+    void dispatch(fetchLeadConversationMessagesThunk({ sessionId }))
+    return result
+  } catch (err: unknown) {
+    return rejectWithValue(axiosMessage(err, s.startVoiceError))
+  }
+})
+
 const leadConversationsSlice = createSlice({
   name: "leadConversations",
   initialState,
@@ -295,6 +312,25 @@ const leadConversationsSlice = createSlice({
       .addCase(restartLeadConversationThunk.rejected, (state, action) => {
         state.isActionRunning = false
         state.actionError = action.payload ?? s.actionError
+      })
+      .addCase(startLeadVoiceCallThunk.pending, (state) => {
+        state.isActionRunning = true
+        state.actionError = null
+      })
+      .addCase(startLeadVoiceCallThunk.fulfilled, (state, action) => {
+        state.isActionRunning = false
+        state.actionNotice = s.startVoiceQueued
+        const index = state.items.findIndex((row) => row.sessionId === action.payload.sessionId)
+        if (index >= 0) {
+          state.items[index] = {
+            ...state.items[index],
+            voiceCallStatus: "scheduled",
+          }
+        }
+      })
+      .addCase(startLeadVoiceCallThunk.rejected, (state, action) => {
+        state.isActionRunning = false
+        state.actionError = action.payload ?? s.startVoiceError
       })
   },
 })
