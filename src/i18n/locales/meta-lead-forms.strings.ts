@@ -38,6 +38,9 @@ export const metaLeadFormsStrings = {
   flowV2Title: "Asistente IA conversacional (V2)",
   flowV2Body:
     "La asistente conversa con el lead, responde sus preguntas con la base de conocimiento y agenda la llamada con un asesor.",
+  flowVoiceTitle: "Calificación por voz (IA)",
+  flowVoiceBody:
+    "Se guarda el lead y, tras el delay, la IA lo llama por teléfono para confirmar interés y agendar una cita con un asesor. No usa WhatsApp de calificación.",
   readinessReady: "Listo",
   readinessMissing: "Faltan",
   readinessMissingSteps: "pasos",
@@ -58,6 +61,7 @@ export const metaLeadFormsStrings = {
   chipImmediate: "Asignación",
   chipQualify: "Calificación",
   chipV2: "Asistente V2",
+  chipVoice: "Voz IA",
   chipDisabled: "Inactivo",
   leadCount: "leads",
   leadCountOne: "lead",

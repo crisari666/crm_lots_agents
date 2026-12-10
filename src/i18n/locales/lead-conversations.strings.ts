@@ -8,8 +8,9 @@ export const leadConversationsStrings = {
   stepLabel: "Paso",
   allOption: "Todos",
   flowLabel: "Flujo",
-  flowOptions: { v1: "V1", v2: "V2" },
+  flowOptions: { v1: "V1", v2: "V2", voice: "Voz" },
   flowChipV2: "V2",
+  flowChipVoice: "Voz",
   searchButton: "Buscar",
   resultCount: (total: number) => `${total} conversación${total === 1 ? "" : "es"}`,
   colCustomer: "Cliente",
@@ -49,6 +50,7 @@ export const leadConversationsStrings = {
     scheduled: "Agendado",
     closed: "Cerrado",
     v2_conversation: "Conversación IA",
+    voice_conversation: "Llamada de voz",
   },
   stepUnknown: "Paso desconocido",
   temperature: {
@@ -75,6 +77,14 @@ export const leadConversationsStrings = {
   attachment: "Ver adjunto",
   restartAction: "Reiniciar flujo",
   deleteAction: "Eliminar conversación",
+  startVoiceAction: "Llamar ahora",
+  startVoiceTitle: "¿Lanzar la llamada de voz IA?",
+  startVoiceBody:
+    "Se encola una llamada inmediata con el agente de voz al teléfono del lead. No uses esto si ya hay una llamada en curso o una cita agendada por voz.",
+  startVoiceConfirm: "Llamar ahora",
+  startVoiceQueued: "Llamada de voz encolada. El agente marcará en breve.",
+  startVoiceError: "No se pudo lanzar la llamada de voz.",
+  startVoiceBlocked: "No disponible mientras se está marcando la llamada.",
   restartTitle: "¿Reiniciar el flujo de este lead?",
   restartBody:
     "Se borran las respuestas y el puntaje, y se envía de nuevo el saludo con la lista de proyectos. Si el último mensaje del lead tiene más de 24 horas, WhatsApp no permite escribirle: el flujo se reinicia cuando vuelva a escribir.",
