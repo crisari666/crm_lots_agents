@@ -317,6 +317,7 @@ export const leadAssistantStrings = {
     immediate_assign: "Asignación inmediata",
     lead_conversation: "Calificación (V1)",
     lead_conversation_v2: "Asistente IA (V2)",
+    lead_conversation_voice: "Voz IA",
   },
 
   // Simulator
