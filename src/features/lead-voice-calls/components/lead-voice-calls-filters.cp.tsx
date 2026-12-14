@@ -31,7 +31,7 @@ const QUICK_RANGES = [
   { id: "30", label: s.range30, days: 30 },
 ] as const
 
-const TRIGGER_OPTIONS: readonly LeadVoiceCallTrigger[] = ["auto", "manual"]
+const TRIGGER_OPTIONS: readonly LeadVoiceCallTrigger[] = ["auto", "manual", "retry"]
 
 function toDayRange(start: Date, end: Date): Pick<LeadVoiceCallsFilters, "dateFrom" | "dateTo"> {
   return {

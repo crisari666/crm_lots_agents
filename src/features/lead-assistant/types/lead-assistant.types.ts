@@ -62,6 +62,12 @@ export type LeadTemplatesResponse = {
   readonly error?: string
 }
 
+export type LeadVoiceRetryPolicy = {
+  readonly retryDelaysMinutes: number[]
+  readonly windowStartHour: number
+  readonly windowEndHour: number
+}
+
 export type LeadAssistantSettings = {
   readonly assistantName: string
   readonly businessName: string
@@ -72,6 +78,7 @@ export type LeadAssistantSettings = {
   readonly replyDebounceSeconds: number
   readonly welcomeTemplate?: LeadTemplateRef
   readonly voiceBookingTemplate?: LeadTemplateRef
+  readonly voiceRetryPolicy: LeadVoiceRetryPolicy
   readonly updatedAt?: string
 }
 
@@ -85,6 +92,7 @@ export type UpdateLeadAssistantSettingsBody = {
   readonly replyDebounceSeconds?: number
   readonly welcomeTemplate?: LeadTemplateRef | null
   readonly voiceBookingTemplate?: LeadTemplateRef | null
+  readonly voiceRetryPolicy?: LeadVoiceRetryPolicy
 }
 
 export type LeadFaqCategory =

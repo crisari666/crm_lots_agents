@@ -2,7 +2,7 @@ import type { LeadVoiceCallStatus } from "../../lead-conversations/types/lead-co
 
 export type { LeadVoiceCallStatus }
 
-export type LeadVoiceCallTrigger = "auto" | "manual"
+export type LeadVoiceCallTrigger = "auto" | "manual" | "retry"
 
 export type LeadVoiceCallsView = "calls" | "leads"
 
@@ -29,7 +29,7 @@ export type LeadVoiceCallItem = {
   durationSeconds?: number
   scheduledAt?: string
   advisorName?: string
-  failureReason?: "no_capacity" | "dial_error"
+  failureReason?: "no_capacity" | "dial_error" | "no_answer"
   hasTranscript: boolean
   events: LeadVoiceCallEvent[]
 }

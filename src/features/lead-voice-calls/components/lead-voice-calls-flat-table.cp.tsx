@@ -11,7 +11,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material"
-import { AutoModeOutlined, TouchAppOutlined } from "@mui/icons-material"
+import { AutoModeOutlined, ReplayOutlined, TouchAppOutlined } from "@mui/icons-material"
 import moment from "moment"
 import ProjectChipsCP from "../../../app/components/project-chips.cp"
 import { useAppDispatch, useAppSelector } from "../../../app/hooks"
@@ -23,6 +23,7 @@ import LeadVoiceCallStatusChipCP from "./lead-voice-call-status-chip.cp"
 import { LeadVoiceCallsEmptyRow, LeadVoiceCallsLoadingRows } from "./lead-voice-calls-table-states.cp"
 
 const COLUMN_COUNT = 6
+const TRIGGER_ICONS = { auto: AutoModeOutlined, manual: TouchAppOutlined, retry: ReplayOutlined } as const
 
 type Props = {
   readonly hasActiveFilters: boolean
@@ -45,7 +46,7 @@ function WhenCell({ item }: { item: LeadVoiceCallItem }): React.ReactElement {
 }
 
 function AttemptCell({ item }: { item: LeadVoiceCallItem }): React.ReactElement {
-  const TriggerIcon = item.trigger === "manual" ? TouchAppOutlined : AutoModeOutlined
+  const TriggerIcon = TRIGGER_ICONS[item.trigger]
   return (
     <Tooltip title={s.triggerHint[item.trigger]}>
       <Stack direction="row" spacing={0.75} alignItems="center">

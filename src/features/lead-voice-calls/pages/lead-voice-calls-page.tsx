@@ -1,5 +1,7 @@
 import { Box, Stack, Typography } from "@mui/material"
 import { leadVoiceCallsStrings as s } from "../../../i18n/locales/lead-voice-calls.strings"
+import LeadVoiceRetryPolicyButtonCP from "../components/lead-voice-retry-policy-button.cp"
+import LeadVoiceRetryPolicyDialogCP from "../components/lead-voice-retry-policy-dialog.cp"
 import LeadVoiceBookingTemplateButtonCP from "../components/lead-voice-booking-template-button.cp"
 import LeadVoiceBookingTemplateDialogCP from "../components/lead-voice-booking-template-dialog.cp"
 import LeadVoiceCallDrawerCP from "../components/lead-voice-call-drawer.cp"
@@ -25,13 +27,17 @@ export default function LeadVoiceCallsPage() {
             {s.subtitle}
           </Typography>
         </Box>
-        <LeadVoiceBookingTemplateButtonCP />
+        <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap alignItems="center">
+          <LeadVoiceRetryPolicyButtonCP />
+          <LeadVoiceBookingTemplateButtonCP />
+        </Stack>
       </Stack>
       <LeadVoiceCallsFiltersCP />
       <LeadVoiceCallsSummaryCP />
       <LeadVoiceCallsResultsCP />
       <LeadVoiceCallDrawerCP />
       <LeadVoiceBookingTemplateDialogCP />
+      <LeadVoiceRetryPolicyDialogCP />
     </Box>
   )
 }
