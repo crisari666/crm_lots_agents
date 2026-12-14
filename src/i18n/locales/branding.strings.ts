@@ -2,7 +2,8 @@ export const brandingStrings = {
   pageTitle: "Apariencia",
   pageSubtitle: "Define el título, el logo y el tema de la consola.",
   titleSection: "Título de la marca",
-  titleHelper: "Vacío muestra el wordmark QuantumLots por defecto.",
+  titleHelper:
+    "Vacío muestra el wordmark QuantumLots por defecto. Con título, los agentes de IA (WhatsApp y llamadas) se presentan con este nombre.",
   titleLabel: "Título personalizado",
   titlePlaceholder: "QuantumLots",
   logoSection: "Logo",
