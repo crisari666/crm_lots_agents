@@ -78,6 +78,20 @@ export function createQuantumLotsTheme(mode: QuantumLotsThemeMode = "dark"): The
             color: isDark ? brand.textDark : brand.textLight,
             minHeight: "100%",
           },
+          a: {
+            color: "inherit",
+            textDecoration: "none",
+          },
+          "a:visited": {
+            color: "inherit",
+            textDecoration: "none",
+          },
+          "a:hover": {
+            textDecoration: "none",
+          },
+          "a:active": {
+            textDecoration: "none",
+          },
         },
       },
       MuiAppBar: {
