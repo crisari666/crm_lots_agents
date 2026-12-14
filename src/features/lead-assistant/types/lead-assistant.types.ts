@@ -71,6 +71,7 @@ export type LeadAssistantSettings = {
   readonly enabled: boolean
   readonly replyDebounceSeconds: number
   readonly welcomeTemplate?: LeadTemplateRef
+  readonly voiceBookingTemplate?: LeadTemplateRef
   readonly updatedAt?: string
 }
 
@@ -83,6 +84,7 @@ export type UpdateLeadAssistantSettingsBody = {
   readonly enabled?: boolean
   readonly replyDebounceSeconds?: number
   readonly welcomeTemplate?: LeadTemplateRef | null
+  readonly voiceBookingTemplate?: LeadTemplateRef | null
 }
 
 export type LeadFaqCategory =

@@ -14,7 +14,6 @@ import {
 import UserInterface from "../../../app/models/user-interface"
 import { useAppDispatch, useAppSelector } from "../../../app/hooks"
 import { metaLeadFormsStrings as s } from "../../../i18n/locales/meta-lead-forms.strings"
-import { evaluateTemplateRefIssues } from "../../lead-assistant/business-logic/render-template-preview"
 import { fetchUsersThunk } from "../../users-list/slice/user-list.slice"
 import {
   closePanelAct,
@@ -22,7 +21,6 @@ import {
   saveMetaLeadFormThunk,
 } from "../slice/meta-lead-forms.slice"
 import MetaLeadFormV2ReadinessCP from "./meta-lead-form-v2-readiness.cp"
-import MetaLeadFormVoiceBookingTemplateCP from "./meta-lead-form-voice-booking-template.cp"
 import type { MetaLeadFormFlowStrategy } from "../types/meta-lead-forms.types"
 
 function getUserLabel(user: UserInterface): string {
@@ -92,14 +90,7 @@ export default function MetaLeadFormEditorPanelCP() {
     [draft.distributionUserIds, users],
   )
 
-  const approvedTemplates = useAppSelector((state) => state.leadAssistant.setup.templates)
-  const isVoiceTemplateValid =
-    draft.flowStrategy !== "lead_conversation_voice" ||
-    draft.voiceBookingTemplate == null ||
-    evaluateTemplateRefIssues(draft.voiceBookingTemplate, approvedTemplates?.templates ?? null)
-      .unmappedVariables.length === 0
   const canSave =
-    isVoiceTemplateValid &&
     draft.formId.trim().length > 0 &&
     draft.formName.trim().length > 0 &&
     (!draft.leadsDistributionEnabled || draft.distributionUserIds.length > 0)
@@ -169,9 +160,9 @@ export default function MetaLeadFormEditorPanelCP() {
           </Stack>
           {draft.flowStrategy === "lead_conversation_v2" ? <MetaLeadFormV2ReadinessCP /> : null}
           {draft.flowStrategy === "lead_conversation_voice" ? (
-            <Box sx={{ mt: 2 }}>
-              <MetaLeadFormVoiceBookingTemplateCP />
-            </Box>
+            <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.5 }}>
+              {s.voiceBookingMovedHint}
+            </Typography>
           ) : null}
           {draft.flowStrategy === "lead_conversation" ||
           draft.flowStrategy === "lead_conversation_voice" ? (

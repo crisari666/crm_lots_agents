@@ -41,20 +41,8 @@ export const metaLeadFormsStrings = {
   flowVoiceTitle: "Calificación por voz (IA)",
   flowVoiceBody:
     "Se guarda el lead y, tras el delay, la IA lo llama por teléfono para confirmar interés y agendar una cita con un asesor. No usa WhatsApp de calificación.",
-  voiceBookingTitle: "Confirmación por WhatsApp tras agendar",
-  voiceBookingHelper:
-    "Al agendar la llamada, si el cliente escribió en las últimas 24 horas recibe el mensaje de confirmación con la ficha del asesor. Si no, se envía esta plantilla aprobada de WhatsApp.",
-  voiceBookingTemplateLabel: "Plantilla",
-  voiceBookingEmpty: "Sin plantilla: los leads sin conversación abierta no recibirán confirmación por WhatsApp.",
-  voiceBookingPreview: "Así se verá",
-  voiceBookingVariablesHint:
-    "Variables sugeridas: customer_name, date_schedule, time_schedule, user_name, company_name, agent_whatsapp_number.",
-  voiceBookingSampleFirstName: "Devvoid",
-  voiceBookingSampleBusiness: "La Ceiba",
-  voiceBookingSampleDate: "viernes 11 de diciembre",
-  voiceBookingSampleTime: "9:00 a. m.",
-  voiceBookingSampleAdvisor: "Jenny Arias",
-  voiceBookingSampleWhatsapp: "573108834323",
+  voiceBookingMovedHint:
+    "La plantilla de WhatsApp que confirma la cita se configura una sola vez en Llamadas leads AI → Plantilla de confirmación y aplica a todos los formularios de voz.",
   readinessReady: "Listo",
   readinessMissing: "Faltan",
   readinessMissingSteps: "pasos",
