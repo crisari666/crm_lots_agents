@@ -15,6 +15,8 @@ export type TwilioNumberType = {
     /** From API; legacy rows may omit (treat as user line). */
     numberPurpose?: TwilioNumberPurpose;
     isInternational?: boolean;
+    /** True while a voice-agent call holds the number. */
+    isOccupied?: boolean;
     createdAt: string;
     updatedAt: string;
 };

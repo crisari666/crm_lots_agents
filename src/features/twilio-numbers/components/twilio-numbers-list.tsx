@@ -1,4 +1,5 @@
 import {
+  Chip,
   FormControlLabel,
   IconButton,
   Paper,
@@ -21,10 +22,11 @@ import {
   getTwilioNumbersThunk,
   openDeleteTwilioNumberDialogAct,
   openTwilioFormForEditAct,
+  releaseTwilioNumberLeaseThunk,
   toggleInternationalNumberThunk,
   toggleTwilioNumberPurposeThunk,
 } from "../slice/twilio-numbers.slice"
-import { Delete, Edit, Person } from "@mui/icons-material"
+import { Delete, Edit, LockOpen, Person } from "@mui/icons-material"
 import { TwilioNumberType } from "../../../app/models/twilio-number.type";
 import { twilioNumbersStrings as s } from "../../../i18n/locales/twilio-numbers.strings";
 
@@ -82,6 +84,7 @@ export default function TwilioNumbersList() {
               <TableCell> User </TableCell>
               <TableCell align="center"> Voice pool </TableCell>
               <TableCell align="center"> International </TableCell>
+              <TableCell align="center"> Lease </TableCell>
               <TableCell> Options </TableCell>
             </TableRow>
           </TableHead>
@@ -142,6 +145,24 @@ export default function TwilioNumbersList() {
                       label=""
                     />
                   </Tooltip>
+                </TableCell>
+                <TableCell align="center">
+                  {twilioNumber.numberPurpose === "voice_agent" && (
+                    twilioNumber.isOccupied === true ? (
+                      <Tooltip title={s.releaseTooltip}>
+                        <Chip
+                          size="small"
+                          color="warning"
+                          label={s.inUse}
+                          icon={<LockOpen fontSize="small" />}
+                          onClick={() => dispatch(releaseTwilioNumberLeaseThunk(twilioNumber.PNID))}
+                          aria-label={`${s.releaseTooltip} ${twilioNumber.PNID}`}
+                        />
+                      </Tooltip>
+                    ) : (
+                      <Chip size="small" variant="outlined" label={s.free} />
+                    )
+                  )}
                 </TableCell>
                 <TableCell>
                   <IconButton

@@ -22,4 +22,7 @@ export const twilioNumbersStrings = {
   deleteCancel: "Cancel",
   deleteConfirmAction: "Delete",
   deleting: "Deleting…",
+  inUse: "In use",
+  free: "Free",
+  releaseTooltip: "Free this number (use only if no call is really active on it)",
 }

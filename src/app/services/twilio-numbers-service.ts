@@ -140,6 +140,22 @@ export async function toggleTwilioNumberPurposeReq(PNID: string): Promise<Twilio
   }
 }
 
+export async function releaseTwilioNumberLeaseReq(PNID: string): Promise<TwilioNumberType> {
+  try {
+    const api = Api.getInstance()
+    const response = await api.patch({ path: `twilio-numbers/release-lease`, data: { PNID } })
+    const { error } = response
+    if (error == null) {
+      return response.result
+    }
+    throw error
+  } catch (error) {
+    console.error('ERROR ON releaseTwilioNumberLeaseReq')
+    console.error({ error })
+    throw error
+  }
+}
+
 export async function deleteTwilioNumberReq(PNID: string): Promise<{ PNID: string }> {
   try {
     const api = Api.getInstance()
