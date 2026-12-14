@@ -37,6 +37,7 @@ import OnboardingVoiceCallAuditAiReviewPage from "../features/onboarding-voice-c
 import CustomersEventsPage from "../features/customer-v2/pages/customers-events-page";
 import CustomerAssignmentAuditPage from "../features/customer-assignment-audit/pages/customer-assignment-audit-page";
 import LeadConversationsPage from "../features/lead-conversations/pages/lead-conversations-page";
+import LeadVoiceCallsPage from "../features/lead-voice-calls/pages/lead-voice-calls-page";
 import LeadCallSchedulePage from "../features/lead-call-schedule/pages/lead-call-schedule-page";
 import LeadAssistantPage from "../features/lead-assistant/pages/lead-assistant-page";
 import MetaLeadFormsPage from "../features/meta-lead-forms/pages/meta-lead-forms-page";
@@ -83,6 +84,7 @@ const router = createBrowserRouter([
       { path: "customers-v2/assignment-audit", element: <CustomerAssignmentAuditPage /> },
       { path: "leads", element: <LeadsPage /> },
       { path: "lead-conversations", element: <LeadConversationsPage /> },
+      { path: "lead-voice-calls", element: <LeadVoiceCallsPage /> },
       { path: "lead-call-schedule", element: <LeadCallSchedulePage /> },
       { path: "meta-lead-forms", element: <MetaLeadFormsPage /> },
       { path: "lead-assistant", element: <LeadAssistantPage /> },

@@ -1,0 +1,135 @@
+import React from "react"
+import {
+  Box,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Tooltip,
+  Typography,
+} from "@mui/material"
+import { AutoModeOutlined, TouchAppOutlined } from "@mui/icons-material"
+import moment from "moment"
+import ProjectChipsCP from "../../../app/components/project-chips.cp"
+import { useAppDispatch, useAppSelector } from "../../../app/hooks"
+import { leadVoiceCallsStrings as s } from "../../../i18n/locales/lead-voice-calls.strings"
+import { formatCallDuration } from "../business-logic/format-call-duration"
+import { openLeadVoiceCallThunk } from "../slice/lead-voice-calls.slice"
+import type { LeadVoiceCallItem } from "../types/lead-voice-calls.types"
+import LeadVoiceCallStatusChipCP from "./lead-voice-call-status-chip.cp"
+import { LeadVoiceCallsEmptyRow, LeadVoiceCallsLoadingRows } from "./lead-voice-calls-table-states.cp"
+
+const COLUMN_COUNT = 6
+
+type Props = {
+  readonly hasActiveFilters: boolean
+  readonly onClearFilters: () => void
+}
+
+function WhenCell({ item }: { item: LeadVoiceCallItem }): React.ReactElement {
+  return (
+    <Tooltip title={moment(item.startedAt).format("LLLL")} enterDelay={500}>
+      <Box>
+        <Typography variant="body2" fontWeight={600} sx={{ fontVariantNumeric: "tabular-nums" }}>
+          {moment(item.startedAt).format("DD MMM · HH:mm")}
+        </Typography>
+        <Typography variant="caption" color="text.secondary">
+          {moment(item.startedAt).fromNow()}
+        </Typography>
+      </Box>
+    </Tooltip>
+  )
+}
+
+function AttemptCell({ item }: { item: LeadVoiceCallItem }): React.ReactElement {
+  const TriggerIcon = item.trigger === "manual" ? TouchAppOutlined : AutoModeOutlined
+  return (
+    <Tooltip title={s.triggerHint[item.trigger]}>
+      <Stack direction="row" spacing={0.75} alignItems="center">
+        <Typography variant="body2" sx={{ fontVariantNumeric: "tabular-nums" }}>
+          #{item.attempt}
+        </Typography>
+        <TriggerIcon sx={{ fontSize: 16, color: "text.secondary" }} aria-label={s.trigger[item.trigger]} />
+      </Stack>
+    </Tooltip>
+  )
+}
+
+/** Flat audit table: one row per call attempt. */
+export default function LeadVoiceCallsFlatTableCP({ hasActiveFilters, onClearFilters }: Props): React.ReactElement {
+  const dispatch = useAppDispatch()
+  const calls = useAppSelector((state) => state.leadVoiceCalls.calls)
+  const loading = useAppSelector((state) => state.leadVoiceCalls.loading)
+  const error = useAppSelector((state) => state.leadVoiceCalls.error)
+  const selectedCallId = useAppSelector((state) => state.leadVoiceCalls.selectedCallId)
+  const openCall = (callId: string) => void dispatch(openLeadVoiceCallThunk(callId))
+  return (
+    <TableContainer sx={{ overflowX: "auto" }}>
+      <Table size="small">
+        <TableHead>
+          <TableRow>
+            <TableCell>{s.colWhen}</TableCell>
+            <TableCell>{s.colLead}</TableCell>
+            <TableCell>{s.colProject}</TableCell>
+            <TableCell>{s.colAttempt}</TableCell>
+            <TableCell>{s.colResult}</TableCell>
+            <TableCell align="right">{s.colDuration}</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {loading && calls.length === 0 ? <LeadVoiceCallsLoadingRows columnCount={COLUMN_COUNT} /> : null}
+          {!loading && calls.length === 0 && !error ? (
+            <LeadVoiceCallsEmptyRow
+              columnCount={COLUMN_COUNT}
+              hasActiveFilters={hasActiveFilters}
+              onClearFilters={onClearFilters}
+            />
+          ) : null}
+          {calls.map((item) => (
+            <TableRow
+              key={item.callId}
+              hover
+              selected={item.callId === selectedCallId}
+              tabIndex={0}
+              aria-label={s.openCall}
+              onClick={() => openCall(item.callId)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") openCall(item.callId)
+              }}
+              sx={{ cursor: "pointer", opacity: loading ? 0.6 : 1, transition: "opacity 150ms" }}
+            >
+              <TableCell>
+                <WhenCell item={item} />
+              </TableCell>
+              <TableCell>
+                <Typography variant="body2" fontWeight={600}>
+                  {item.customerName || item.phone || "—"}
+                </Typography>
+                {item.customerName ? (
+                  <Typography variant="caption" color="text.secondary">
+                    {item.phone}
+                  </Typography>
+                ) : null}
+              </TableCell>
+              <TableCell>
+                <ProjectChipsCP projectTitle={item.projectTitle} emptyLabel={s.noProject} />
+              </TableCell>
+              <TableCell>
+                <AttemptCell item={item} />
+              </TableCell>
+              <TableCell>
+                <LeadVoiceCallStatusChipCP status={item.status} />
+              </TableCell>
+              <TableCell align="right" sx={{ fontVariantNumeric: "tabular-nums" }}>
+                {formatCallDuration(item.durationSeconds, s.noDuration)}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  )
+}
