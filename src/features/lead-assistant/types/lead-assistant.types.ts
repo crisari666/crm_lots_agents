@@ -14,6 +14,10 @@ export type LeadTemplateBindingSource =
   | "assistant_name"
   | "business_name"
   | "project_title"
+  | "schedule_date"
+  | "schedule_time"
+  | "advisor_name"
+  | "advisor_whatsapp"
   | "static"
 
 export type LeadTemplateBinding = {
@@ -287,4 +291,9 @@ export type LeadTemplateRenderContext = {
   readonly assistantName: string
   readonly businessName: string
   readonly projectTitle: string
+  /** Voice booking template values (sample data in previews). */
+  readonly scheduleDate?: string
+  readonly scheduleTime?: string
+  readonly advisorName?: string
+  readonly advisorWhatsapp?: string
 }

@@ -103,6 +103,10 @@ export const leadAssistantStrings = {
     assistant_name: "Nombre de la asistente",
     business_name: "Nombre del negocio",
     project_title: "Proyecto",
+    schedule_date: "Día de la llamada",
+    schedule_time: "Hora de la llamada",
+    advisor_name: "Nombre del asesor",
+    advisor_whatsapp: "WhatsApp del asesor",
     static: "Texto fijo",
   } satisfies Record<LeadTemplateBindingSource, string>,
 

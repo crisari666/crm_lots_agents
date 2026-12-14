@@ -14,6 +14,7 @@ import {
   updateMetaLeadForm,
   updateMetaLeadFormSettings,
 } from "../services/meta-lead-forms.http"
+import type { LeadTemplateRef } from "../../lead-assistant/types/lead-assistant.types"
 import type {
   CreateMetaLeadAdCampaignBody,
   CreateMetaLeadFormBody,
@@ -37,6 +38,7 @@ export type MetaLeadFormDraft = {
   leadsDistributionEnabled: boolean
   distributionUserIds: string[]
   distributionTotalsByUserId: Record<string, number>
+  voiceBookingTemplate: LeadTemplateRef | null
 }
 
 export type MetaLeadAdCampaignDraft = {
@@ -83,6 +85,7 @@ const emptyDraft = (): MetaLeadFormDraft => ({
   leadsDistributionEnabled: false,
   distributionUserIds: [],
   distributionTotalsByUserId: {},
+  voiceBookingTemplate: null,
 })
 
 function buildDistributionTotals(
@@ -248,6 +251,8 @@ export const saveMetaLeadFormThunk = createAsyncThunk<
     notes: draft.notes.trim(),
     leadsDistributionEnabled: draft.leadsDistributionEnabled,
     distributionUserIds: [...draft.distributionUserIds],
+    voiceBookingTemplate:
+      draft.flowStrategy === "lead_conversation_voice" ? draft.voiceBookingTemplate : null,
   }
   try {
     if (editingId != null) {
@@ -347,6 +352,7 @@ const metaLeadFormsSlice = createSlice({
         leadsDistributionEnabled: item.leadsDistributionEnabled === true,
         distributionUserIds: (item.leadsDistribution ?? []).map((entry) => entry.userId),
         distributionTotalsByUserId: buildDistributionTotals(item.leadsDistribution),
+        voiceBookingTemplate: item.voiceBookingTemplate ?? null,
       }
       state.error = null
     },

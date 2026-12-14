@@ -1,3 +1,5 @@
+import type { LeadTemplateRef } from "../../lead-assistant/types/lead-assistant.types"
+
 export type MetaLeadFormFlowStrategy =
   | "immediate_assign"
   | "lead_conversation"
@@ -19,6 +21,7 @@ export type MetaLeadFormItem = {
   notes: string
   leadsDistributionEnabled: boolean
   leadsDistribution: MetaLeadFormDistributionEntry[]
+  voiceBookingTemplate?: LeadTemplateRef
   createdByOfficeUserId?: string
   createdAt?: string
   updatedAt?: string
@@ -94,6 +97,7 @@ export type CreateMetaLeadFormBody = {
   readonly notes?: string
   readonly leadsDistributionEnabled?: boolean
   readonly distributionUserIds?: readonly string[]
+  readonly voiceBookingTemplate?: LeadTemplateRef | null
 }
 
 export type UpdateMetaLeadFormBody = {
@@ -104,6 +108,7 @@ export type UpdateMetaLeadFormBody = {
   readonly notes?: string
   readonly leadsDistributionEnabled?: boolean
   readonly distributionUserIds?: readonly string[]
+  readonly voiceBookingTemplate?: LeadTemplateRef | null
 }
 
 export type CreateMetaLeadAdCampaignBody = {

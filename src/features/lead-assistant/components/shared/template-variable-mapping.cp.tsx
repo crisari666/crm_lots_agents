@@ -17,9 +17,11 @@ type Props = {
   readonly idPrefix: string
   readonly value: LeadTemplateRef
   readonly onChange: (next: LeadTemplateRef) => void
+  /** Value sources offered per variable; defaults to the assistant ones. */
+  readonly sources?: readonly LeadTemplateBindingSource[]
 }
 
-const SOURCES: readonly LeadTemplateBindingSource[] = [
+const DEFAULT_SOURCES: readonly LeadTemplateBindingSource[] = [
   "customer_first_name",
   "assistant_name",
   "business_name",
@@ -101,7 +103,7 @@ export default function TemplateVariableMappingCP(props: Props) {
               }
               sx={{ minWidth: 220 }}
             >
-              {SOURCES.map((option) => (
+              {(props.sources ?? DEFAULT_SOURCES).map((option) => (
                 <MenuItem key={option} value={option}>
                   {s.bindingSources[option]}
                 </MenuItem>

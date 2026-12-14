@@ -24,6 +24,14 @@ function resolveRawValue(binding: LeadTemplateBinding, context: LeadTemplateRend
       return context.businessName
     case "project_title":
       return context.projectTitle.trim() || context.businessName
+    case "schedule_date":
+      return context.scheduleDate ?? ""
+    case "schedule_time":
+      return context.scheduleTime ?? ""
+    case "advisor_name":
+      return context.advisorName ?? ""
+    case "advisor_whatsapp":
+      return context.advisorWhatsapp ?? ""
     case "static":
       return binding.staticValue ?? ""
   }
@@ -56,6 +64,18 @@ export function renderTemplatePreview(
 
 function suggestSource(variableName: string): LeadTemplateBindingSource {
   const name = variableName.toLowerCase()
+  if (/whatsapp|(advisor|asesor|agent|user).*(phone|number|tel)/.test(name)) {
+    return "advisor_whatsapp"
+  }
+  if (/(date|fecha)/.test(name)) {
+    return "schedule_date"
+  }
+  if (/(time|hora)/.test(name)) {
+    return "schedule_time"
+  }
+  if (/(advisor|asesor|ventor|user)/.test(name)) {
+    return "advisor_name"
+  }
   if (/(assistant|asistente|agent)/.test(name)) {
     return "assistant_name"
   }
