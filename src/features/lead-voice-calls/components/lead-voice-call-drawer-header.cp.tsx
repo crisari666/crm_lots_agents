@@ -105,7 +105,7 @@ export default function LeadVoiceCallDrawerHeaderCP({ callId }: { callId: string
           {s.trigger[call.trigger]}
         </Typography>
       </Stack>
-      {call.status === "failed" && call.failureReason ? (
+      {call.failureReason && (call.status === "failed" || call.failureReason === "poor_connection") ? (
         <Alert severity="warning" sx={{ mt: 1.5 }}>
           {s.failureReason[call.failureReason]}
         </Alert>

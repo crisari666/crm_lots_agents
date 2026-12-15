@@ -19,6 +19,8 @@ function buildParams(params: LeadVoiceCallsQueryParams): Record<string, string |
     to: params.to,
     ...(params.status ? { status: params.status } : {}),
     ...(params.trigger ? { trigger: params.trigger } : {}),
+    ...(params.interest ? { interest: params.interest } : {}),
+    ...(params.connection ? { connection: params.connection } : {}),
     ...(params.projectId?.trim() ? { projectId: params.projectId.trim() } : {}),
     ...(params.search?.trim() ? { search: params.search.trim() } : {}),
     ...(params.page !== undefined ? { page: params.page } : {}),
@@ -56,6 +58,12 @@ export async function getLeadVoiceCallsSummary(
 
 export async function getLeadVoiceCallDetail(callId: string): Promise<LeadVoiceCallDetail> {
   const response = await customersMsAxios.get<LeadVoiceCallDetail>(callPath(callId), auth())
+  return response.data
+}
+
+/** Runs (or re-runs) the DeepSeek analysis of a call; returns the refreshed detail. */
+export async function analyzeLeadVoiceCall(callId: string): Promise<LeadVoiceCallDetail> {
+  const response = await customersMsAxios.post<LeadVoiceCallDetail>(`${callPath(callId)}/analyze`, {}, auth())
   return response.data
 }
 

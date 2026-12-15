@@ -116,6 +116,11 @@ const leadVoiceRetryPolicySlice = createSlice({
       state.draft = { ...state.draft, ...action.payload }
       state.isSaved = false
     },
+    setVoiceRetryFallbackAct(state, action: PayloadAction<boolean>) {
+      if (state.draft == null) return
+      state.draft.fallbackToAgent = action.payload
+      state.isSaved = false
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -154,5 +159,6 @@ export const {
   sortVoiceRetryDelaysAct,
   setVoiceRetryDelaysAct,
   setVoiceRetryWindowAct,
+  setVoiceRetryFallbackAct,
 } = leadVoiceRetryPolicySlice.actions
 export default leadVoiceRetryPolicySlice.reducer

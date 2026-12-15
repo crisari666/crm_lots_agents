@@ -3,6 +3,7 @@ import axios from "axios"
 import moment from "moment"
 import { leadVoiceCallsStrings as s } from "../../../i18n/locales/lead-voice-calls.strings"
 import {
+  analyzeLeadVoiceCall,
   getLeadVoiceCallDetail,
   getLeadVoiceCallsSummary,
   getLeadVoiceCallTranscript,
@@ -19,8 +20,11 @@ import type {
   LeadVoiceCallsSummary,
   LeadVoiceCallsView,
   LeadVoiceCallStatus,
+  LeadVoiceConnectionQuality,
+  LeadVoiceInterestLevel,
   LeadVoiceCallTranscriptLine,
   LeadVoiceCallTrigger,
+  LeadVoiceDrawerChannel,
 } from "../types/lead-voice-calls.types"
 
 const DEFAULT_RANGE_DAYS = 7
@@ -30,6 +34,8 @@ export type LeadVoiceCallsFilters = {
   dateTo: string
   status: LeadVoiceCallStatus | ""
   trigger: LeadVoiceCallTrigger | ""
+  interest: LeadVoiceInterestLevel | ""
+  connection: LeadVoiceConnectionQuality | ""
   search: string
   projectId: string
   view: LeadVoiceCallsView
@@ -48,9 +54,12 @@ export type LeadVoiceCallsState = {
   summaryLoading: boolean
   summaryError: string | null
   selectedCallId: string | null
+  drawerChannel: LeadVoiceDrawerChannel
   detail: LeadVoiceCallDetail | null
   detailLoading: boolean
   detailError: string | null
+  analyzing: boolean
+  analyzeError: string | null
   transcript: LeadVoiceCallTranscriptLine[]
   transcriptLoading: boolean
   transcriptError: string | null
@@ -70,9 +79,11 @@ const initialState: LeadVoiceCallsState = {
     ...buildDefaultRange(DEFAULT_RANGE_DAYS),
     status: "",
     trigger: "",
+    interest: "",
+    connection: "",
     search: "",
     projectId: "",
-    view: "calls",
+    view: "leads",
     page: 0,
     limit: 20,
   },
@@ -85,9 +96,12 @@ const initialState: LeadVoiceCallsState = {
   summaryLoading: false,
   summaryError: null,
   selectedCallId: null,
+  drawerChannel: "voip",
   detail: null,
   detailLoading: false,
   detailError: null,
+  analyzing: false,
+  analyzeError: null,
   transcript: [],
   transcriptLoading: false,
   transcriptError: null,
@@ -110,6 +124,8 @@ function toQueryParams(filters: LeadVoiceCallsFilters): LeadVoiceCallsQueryParam
     limit: filters.limit,
     ...(filters.status ? { status: filters.status } : {}),
     ...(filters.trigger ? { trigger: filters.trigger } : {}),
+    ...(filters.interest ? { interest: filters.interest } : {}),
+    ...(filters.connection ? { connection: filters.connection } : {}),
     ...(filters.search.trim() ? { search: filters.search.trim() } : {}),
     ...(filters.projectId.trim() ? { projectId: filters.projectId.trim() } : {}),
   }
@@ -157,6 +173,20 @@ export const fetchLeadVoiceCallDetailThunk = createAsyncThunk<
   }
 })
 
+/** Runs the DeepSeek analysis of one call, then refreshes the list/summary KPIs. */
+export const analyzeLeadVoiceCallThunk = createAsyncThunk<LeadVoiceCallDetail, string, { rejectValue: string }>(
+  "leadVoiceCalls/analyze",
+  async (callId, { dispatch, rejectWithValue }) => {
+    try {
+      const detail = await analyzeLeadVoiceCall(callId)
+      void dispatch(refreshLeadVoiceCallsThunk())
+      return detail
+    } catch (err: unknown) {
+      return rejectWithValue(axiosMessage(err, s.analysis.analyzeError))
+    }
+  }
+)
+
 export const fetchLeadVoiceCallTranscriptThunk = createAsyncThunk<
   LeadVoiceCallTranscriptLine[],
   string,
@@ -177,11 +207,25 @@ export const refreshLeadVoiceCallsThunk = createAsyncThunk<void, void>(
   }
 )
 
-/** Selects a call and loads its detail + transcript. */
+/** Selects a call and loads its detail + transcript (AI VoIP channel). */
 export const openLeadVoiceCallThunk = createAsyncThunk<void, string>(
   "leadVoiceCalls/open",
   async (callId, { dispatch }) => {
     dispatch(selectLeadVoiceCallAct(callId))
+    dispatch(setLeadVoiceDrawerChannelAct("voip"))
+    await Promise.all([
+      dispatch(fetchLeadVoiceCallDetailThunk(callId)),
+      dispatch(fetchLeadVoiceCallTranscriptThunk(callId)),
+    ])
+  }
+)
+
+/** Opens the drawer on the WhatsApp channel for the given call's session. */
+export const openLeadVoiceWhatsappThunk = createAsyncThunk<void, string>(
+  "leadVoiceCalls/openWhatsapp",
+  async (callId, { dispatch }) => {
+    dispatch(selectLeadVoiceCallAct(callId))
+    dispatch(setLeadVoiceDrawerChannelAct("whatsapp"))
     await Promise.all([
       dispatch(fetchLeadVoiceCallDetailThunk(callId)),
       dispatch(fetchLeadVoiceCallTranscriptThunk(callId)),
@@ -200,8 +244,13 @@ const leadVoiceCallsSlice = createSlice({
       state.selectedCallId = action.payload
       state.detail = null
       state.detailError = null
+      state.analyzeError = null
       state.transcript = []
       state.transcriptError = null
+      if (action.payload == null) state.drawerChannel = "voip"
+    },
+    setLeadVoiceDrawerChannelAct: (state, action: PayloadAction<LeadVoiceDrawerChannel>) => {
+      state.drawerChannel = action.payload
     },
   },
   extraReducers: (builder) => {
@@ -250,6 +299,19 @@ const leadVoiceCallsSlice = createSlice({
         state.detailLoading = false
         state.detailError = action.payload ?? s.detailError
       })
+      .addCase(analyzeLeadVoiceCallThunk.pending, (state) => {
+        state.analyzing = true
+        state.analyzeError = null
+      })
+      .addCase(analyzeLeadVoiceCallThunk.fulfilled, (state, action) => {
+        state.analyzing = false
+        if (action.meta.arg !== state.selectedCallId) return
+        state.detail = action.payload
+      })
+      .addCase(analyzeLeadVoiceCallThunk.rejected, (state, action) => {
+        state.analyzing = false
+        state.analyzeError = action.payload ?? s.analysis.analyzeError
+      })
       .addCase(fetchLeadVoiceCallTranscriptThunk.pending, (state) => {
         state.transcriptLoading = true
         state.transcriptError = null
@@ -266,5 +328,9 @@ const leadVoiceCallsSlice = createSlice({
   },
 })
 
-export const { setLeadVoiceCallsFiltersAct, selectLeadVoiceCallAct } = leadVoiceCallsSlice.actions
+export const {
+  setLeadVoiceCallsFiltersAct,
+  selectLeadVoiceCallAct,
+  setLeadVoiceDrawerChannelAct,
+} = leadVoiceCallsSlice.actions
 export default leadVoiceCallsSlice.reducer

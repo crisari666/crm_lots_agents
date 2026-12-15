@@ -1,5 +1,5 @@
 import { AddCircleOutline } from "@mui/icons-material"
-import { Alert, Box, Button, Chip, Divider, Stack, TextField, Typography } from "@mui/material"
+import { Alert, Box, Button, Chip, Divider, FormControlLabel, Stack, Switch, TextField, Typography } from "@mui/material"
 import { useAppDispatch, useAppSelector } from "../../../app/hooks"
 import { leadVoiceCallsStrings } from "../../../i18n/locales/lead-voice-calls.strings"
 import {
@@ -14,6 +14,7 @@ import {
 import {
   addVoiceRetryDelayAct,
   setVoiceRetryDelaysAct,
+  setVoiceRetryFallbackAct,
   setVoiceRetryWindowAct,
 } from "../slice/lead-voice-retry-policy.slice"
 import LeadVoiceRetryDelayRowCP from "./lead-voice-retry-delay-row.cp"
@@ -107,7 +108,25 @@ function WindowFields() {
   )
 }
 
-/** Retry ladder + calling window of the AI voice agent. */
+function FallbackToggle() {
+  const dispatch = useAppDispatch()
+  const isEnabled = useAppSelector((state) => state.leadVoiceRetryPolicy.draft?.fallbackToAgent ?? true)
+  return (
+    <Stack spacing={0.25}>
+      <FormControlLabel
+        control={
+          <Switch checked={isEnabled} onChange={(event) => dispatch(setVoiceRetryFallbackAct(event.target.checked))} />
+        }
+        label={s.fallbackLabel}
+      />
+      <Typography variant="caption" color="text.secondary" sx={{ pl: 6 }}>
+        {isEnabled ? s.fallbackOnHint : s.fallbackOffHint}
+      </Typography>
+    </Stack>
+  )
+}
+
+/** Retry ladder, calling window and WhatsApp fallback of the AI voice agent. */
 export default function LeadVoiceRetryPolicyEditorCP() {
   return (
     <Stack spacing={2}>
@@ -115,6 +134,7 @@ export default function LeadVoiceRetryPolicyEditorCP() {
       <Presets />
       <DelaysList />
       <Summary />
+      <FallbackToggle />
       <Divider />
       <WindowFields />
     </Stack>

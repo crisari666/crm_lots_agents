@@ -17,13 +17,23 @@ import AppDateRangeSelector from "../../../app/components/app-date-range-selecto
 import { useAppDispatch, useAppSelector } from "../../../app/hooks"
 import { leadVoiceCallsStrings as s } from "../../../i18n/locales/lead-voice-calls.strings"
 import ProjectFilterAutocompleteCP from "../../project/components/project-filter-autocomplete.cp"
+import {
+  LEAD_VOICE_CONNECTION_QUALITIES,
+  LEAD_VOICE_INTEREST_LEVELS,
+} from "../business-logic/lead-voice-analysis-visuals"
 import { LEAD_VOICE_STATUS_ORDER } from "../business-logic/lead-voice-call-visuals"
 import {
   refreshLeadVoiceCallsThunk,
   setLeadVoiceCallsFiltersAct,
   type LeadVoiceCallsFilters,
 } from "../slice/lead-voice-calls.slice"
-import type { LeadVoiceCallStatus, LeadVoiceCallTrigger, LeadVoiceCallsView } from "../types/lead-voice-calls.types"
+import type {
+  LeadVoiceCallStatus,
+  LeadVoiceCallTrigger,
+  LeadVoiceCallsView,
+  LeadVoiceConnectionQuality,
+  LeadVoiceInterestLevel,
+} from "../types/lead-voice-calls.types"
 
 const QUICK_RANGES = [
   { id: "today", label: s.rangeToday, days: 1 },
@@ -152,6 +162,36 @@ export default function LeadVoiceCallsFiltersCP(): React.ReactElement {
             {TRIGGER_OPTIONS.map((trigger) => (
               <MenuItem key={trigger} value={trigger}>
                 {s.trigger[trigger]}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            size="small"
+            label={s.analysis.filterInterest}
+            value={filters.interest}
+            onChange={(event) => applyFilters({ interest: event.target.value as LeadVoiceInterestLevel | "" })}
+            sx={{ minWidth: 150 }}
+          >
+            <MenuItem value="">{s.allOption}</MenuItem>
+            {LEAD_VOICE_INTEREST_LEVELS.map((level) => (
+              <MenuItem key={level} value={level}>
+                {s.analysis.interestLevel[level]}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            size="small"
+            label={s.analysis.filterConnection}
+            value={filters.connection}
+            onChange={(event) => applyFilters({ connection: event.target.value as LeadVoiceConnectionQuality | "" })}
+            sx={{ minWidth: 150 }}
+          >
+            <MenuItem value="">{s.allOption}</MenuItem>
+            {LEAD_VOICE_CONNECTION_QUALITIES.map((quality) => (
+              <MenuItem key={quality} value={quality}>
+                {s.analysis.connection[quality]}
               </MenuItem>
             ))}
           </TextField>

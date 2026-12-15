@@ -19,8 +19,8 @@ export default function LeadVoiceCallsResultsCP(): React.ReactElement {
   const page = useAppSelector((state) => state.leadVoiceCalls.filters.page)
   const limit = useAppSelector((state) => state.leadVoiceCalls.filters.limit)
   const hasActiveFilters = useAppSelector((state) => {
-    const { status, trigger, search, projectId } = state.leadVoiceCalls.filters
-    return Boolean(status || trigger || search.trim() || projectId)
+    const { status, trigger, interest, connection, search, projectId } = state.leadVoiceCalls.filters
+    return Boolean(status || trigger || interest || connection || search.trim() || projectId)
   })
   const total = useAppSelector((state) => state.leadVoiceCalls.total)
   const error = useAppSelector((state) => state.leadVoiceCalls.error)
@@ -28,7 +28,15 @@ export default function LeadVoiceCallsResultsCP(): React.ReactElement {
     void dispatch(fetchLeadVoiceCallsThunk())
   }, [dispatch])
   const clearFilters = () => {
-    dispatch(setLeadVoiceCallsFiltersAct({ status: "", trigger: "", search: "", projectId: "", page: 0 }))
+    dispatch(setLeadVoiceCallsFiltersAct({
+        status: "",
+        trigger: "",
+        interest: "",
+        connection: "",
+        search: "",
+        projectId: "",
+        page: 0,
+      }))
     void dispatch(refreshLeadVoiceCallsThunk())
   }
   return (

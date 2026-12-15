@@ -52,6 +52,7 @@ export function isSameRetryPolicy(left: LeadVoiceRetryPolicy | null, right: Lead
   return (
     left.windowStartHour === right.windowStartHour &&
     left.windowEndHour === right.windowEndHour &&
+    left.fallbackToAgent === right.fallbackToAgent &&
     left.retryDelaysMinutes.length === right.retryDelaysMinutes.length &&
     left.retryDelaysMinutes.every((delay, index) => delay === right.retryDelaysMinutes[index])
   )

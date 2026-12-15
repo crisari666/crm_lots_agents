@@ -66,6 +66,8 @@ export type LeadVoiceRetryPolicy = {
   readonly retryDelaysMinutes: number[]
   readonly windowStartHour: number
   readonly windowEndHour: number
+  /** When every re-dial failed, continue with the V2 WhatsApp AI conversation instead of abandoning the lead. */
+  readonly fallbackToAgent: boolean
 }
 
 export type LeadAssistantSettings = {

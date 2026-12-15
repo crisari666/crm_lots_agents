@@ -56,6 +56,39 @@ function SummarySkeleton(): React.ReactElement {
   )
 }
 
+/** KPIs of the DeepSeek transcript analysis: interest, script completion, project questions, bad connections. */
+function AnalysisKpis({ summary }: { summary: LeadVoiceCallsSummary }): React.ReactElement {
+  const questionsPercent = Math.round((summary.callsWithProjectQuestions / summary.analyzedCalls) * PERCENT)
+  return (
+    <Stack
+      direction="row"
+      divider={<Divider orientation="vertical" flexItem />}
+      spacing={3}
+      flexWrap="wrap"
+      useFlexGap
+      sx={{ mt: 2.5, pt: 2, borderTop: 1, borderColor: "divider" }}
+      aria-label={s.analysis.title}
+    >
+      <Stat
+        label={s.analysis.summaryInterest}
+        value={`${summary.avgInterestScore}`}
+        hint={s.analysis.summaryInterestHint(summary.analyzedCalls)}
+      />
+      <Stat label={s.analysis.summaryFlow} value={`${summary.avgFlowScore}%`} hint={s.analysis.summaryFlowHint} />
+      <Stat
+        label={s.analysis.summaryQuestions}
+        value={String(summary.callsWithProjectQuestions)}
+        hint={s.analysis.summaryQuestionsHint(questionsPercent)}
+      />
+      <Stat
+        label={s.analysis.summaryPoor}
+        value={String(summary.poorConnectionCalls)}
+        hint={s.analysis.summaryPoorHint}
+      />
+    </Stack>
+  )
+}
+
 function DistributionBar({ summary }: { summary: LeadVoiceCallsSummary }): React.ReactElement {
   const dispatch = useAppDispatch()
   const activeStatus = useAppSelector((state) => state.leadVoiceCalls.filters.status)
@@ -163,6 +196,7 @@ export default function LeadVoiceCallsSummaryCP(): React.ReactElement {
             />
             <Stat label={s.summaryBooked} value={String(booked)} hint={s.summaryBookedRate(bookedPercent)} />
           </Stack>
+          {summary.analyzedCalls > 0 ? <AnalysisKpis summary={summary} /> : null}
           {summary.totalCalls > 0 ? <DistributionBar summary={summary} /> : null}
         </Box>
       ) : null}
