@@ -5,8 +5,17 @@ export const RETRY_MIN_DELAY_MINUTES = 1
 export const RETRY_MAX_DELAY_MINUTES = 10_080
 const MINUTES_PER_HOUR = 60
 
-export const RETRY_PRESET_ROUNDS: readonly number[] = [10, 180, 10, 180, 10]
+export const RETRY_PRESET_ROUNDS: readonly number[] = [10, 10, 10, 180, 180]
 export const RETRY_PRESET_SINGLE: readonly number[] = [10]
+
+/** Shortest wait first; incomplete (non numeric) entries stay last so a row being typed does not vanish. */
+export function sortDelaysAscending(delays: readonly number[]): number[] {
+  return [...delays].sort((left, right) => {
+    if (!Number.isFinite(left)) return Number.isFinite(right) ? 1 : 0
+    if (!Number.isFinite(right)) return -1
+    return left - right
+  })
+}
 
 /** Total calls = the first call plus one per retry delay. */
 export function countTotalCalls(delays: readonly number[]): number {

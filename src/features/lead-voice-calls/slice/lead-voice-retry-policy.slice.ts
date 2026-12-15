@@ -6,7 +6,7 @@ import {
   updateLeadAssistantSettings,
 } from "../../lead-assistant/services/lead-assistant.http"
 import type { LeadVoiceRetryPolicy } from "../../lead-assistant/types/lead-assistant.types"
-import { RETRY_MAX_DELAYS } from "../business-logic/lead-voice-retry-policy.logic"
+import { RETRY_MAX_DELAYS, sortDelaysAscending } from "../business-logic/lead-voice-retry-policy.logic"
 
 const s = leadVoiceCallsStrings.retryPolicy
 
@@ -61,7 +61,8 @@ export const saveVoiceRetryPolicyThunk = createAsyncThunk<LeadVoiceRetryPolicy, 
     const { draft } = (getState() as ThunkState).leadVoiceRetryPolicy
     if (draft == null) return rejectWithValue(s.saveError)
     try {
-      return (await updateLeadAssistantSettings({ voiceRetryPolicy: draft })).voiceRetryPolicy
+      const voiceRetryPolicy = { ...draft, retryDelaysMinutes: sortDelaysAscending(draft.retryDelaysMinutes) }
+      return (await updateLeadAssistantSettings({ voiceRetryPolicy })).voiceRetryPolicy
     } catch (err) {
       return rejectWithValue(axiosMessage(err, s.saveError))
     }
@@ -77,6 +78,7 @@ const leadVoiceRetryPolicySlice = createSlice({
       state.error = null
       state.isSaved = false
       state.draft = clonePolicy(state.saved)
+      if (state.draft != null) state.draft.retryDelaysMinutes = sortDelaysAscending(state.draft.retryDelaysMinutes)
     },
     closeVoiceRetryDialogAct(state) {
       state.dialogOpen = false
@@ -92,6 +94,10 @@ const leadVoiceRetryPolicySlice = createSlice({
       state.draft.retryDelaysMinutes.push(last ?? 10)
       state.isSaved = false
     },
+    sortVoiceRetryDelaysAct(state) {
+      if (state.draft == null) return
+      state.draft.retryDelaysMinutes = sortDelaysAscending(state.draft.retryDelaysMinutes)
+    },
     removeVoiceRetryDelayAct(state, action: PayloadAction<number>) {
       if (state.draft == null) return
       state.draft.retryDelaysMinutes.splice(action.payload, 1)
@@ -99,7 +105,7 @@ const leadVoiceRetryPolicySlice = createSlice({
     },
     setVoiceRetryDelaysAct(state, action: PayloadAction<readonly number[]>) {
       if (state.draft == null) return
-      state.draft.retryDelaysMinutes = [...action.payload]
+      state.draft.retryDelaysMinutes = sortDelaysAscending(action.payload)
       state.isSaved = false
     },
     setVoiceRetryWindowAct(
@@ -145,6 +151,7 @@ export const {
   setVoiceRetryDelayAct,
   addVoiceRetryDelayAct,
   removeVoiceRetryDelayAct,
+  sortVoiceRetryDelaysAct,
   setVoiceRetryDelaysAct,
   setVoiceRetryWindowAct,
 } = leadVoiceRetryPolicySlice.actions

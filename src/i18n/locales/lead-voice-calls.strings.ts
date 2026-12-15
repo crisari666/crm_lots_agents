@@ -128,7 +128,7 @@ export const leadVoiceCallsStrings = {
     addRetry: "Agregar reintento",
     maxReached: (max: number) => `Máximo ${max} reintentos`,
     presetsTitle: "Atajos",
-    presetRounds: "2 + 2 + 2 (cada 3 h)",
+    presetRounds: "3 rápidos (10 min) + 2 cada 3 h",
     presetSingle: "1 reintento a los 10 min",
     presetNone: "Sin reintentos",
     summary: (calls: number, spanText: string) =>

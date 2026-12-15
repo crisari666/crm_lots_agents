@@ -4,7 +4,11 @@ import { useState } from "react"
 import { useAppDispatch } from "../../../app/hooks"
 import { leadVoiceCallsStrings } from "../../../i18n/locales/lead-voice-calls.strings"
 import { isDelayValid } from "../business-logic/lead-voice-retry-policy.logic"
-import { removeVoiceRetryDelayAct, setVoiceRetryDelayAct } from "../slice/lead-voice-retry-policy.slice"
+import {
+  removeVoiceRetryDelayAct,
+  setVoiceRetryDelayAct,
+  sortVoiceRetryDelaysAct,
+} from "../slice/lead-voice-retry-policy.slice"
 
 const s = leadVoiceCallsStrings.retryPolicy
 const MINUTES_PER_HOUR = 60
@@ -23,7 +27,9 @@ function pickUnit(minutes: number): Unit {
 /** One retry: "Llamada N · después de [value] [unit]". Keeps the delay in minutes in Redux. */
 export default function LeadVoiceRetryDelayRowCP({ index, minutes }: Props) {
   const dispatch = useAppDispatch()
-  const [unit, setUnit] = useState<Unit>(() => pickUnit(minutes))
+  const [selectedUnit, setUnit] = useState<Unit>(() => pickUnit(minutes))
+  // After the list is re-sorted this row may hold another delay: never show "0.1 hours".
+  const unit: Unit = selectedUnit === "hours" && minutes % MINUTES_PER_HOUR !== 0 ? "minutes" : selectedUnit
   const factor = unit === "hours" ? MINUTES_PER_HOUR : 1
   const displayValue = Number.isFinite(minutes) ? minutes / factor : ""
   return (
@@ -41,6 +47,7 @@ export default function LeadVoiceRetryDelayRowCP({ index, minutes }: Props) {
         onChange={(event) =>
           dispatch(setVoiceRetryDelayAct({ index, minutes: Math.round(Number(event.target.value) * factor) }))
         }
+        onBlur={() => dispatch(sortVoiceRetryDelaysAct())}
         sx={{ width: 120 }}
       />
       <TextField
