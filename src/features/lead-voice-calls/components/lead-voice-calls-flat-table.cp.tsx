@@ -1,6 +1,7 @@
 import React from "react"
 import {
   Box,
+  IconButton,
   Stack,
   Table,
   TableBody,
@@ -12,17 +13,19 @@ import {
   Typography,
 } from "@mui/material"
 import { AutoModeOutlined, ReplayOutlined, TouchAppOutlined } from "@mui/icons-material"
+import WhatsAppIcon from "@mui/icons-material/WhatsApp"
 import moment from "moment"
 import ProjectChipsCP from "../../../app/components/project-chips.cp"
 import { useAppDispatch, useAppSelector } from "../../../app/hooks"
 import { leadVoiceCallsStrings as s } from "../../../i18n/locales/lead-voice-calls.strings"
 import { formatCallDuration } from "../business-logic/format-call-duration"
-import { openLeadVoiceCallThunk } from "../slice/lead-voice-calls.slice"
+import { openLeadVoiceCallThunk, openLeadVoiceWhatsappThunk } from "../slice/lead-voice-calls.slice"
 import type { LeadVoiceCallItem } from "../types/lead-voice-calls.types"
 import LeadVoiceCallStatusChipCP from "./lead-voice-call-status-chip.cp"
+import LeadVoiceInterestChipCP from "./lead-voice-interest-chip.cp"
 import { LeadVoiceCallsEmptyRow, LeadVoiceCallsLoadingRows } from "./lead-voice-calls-table-states.cp"
 
-const COLUMN_COUNT = 6
+const COLUMN_COUNT = 8
 const TRIGGER_ICONS = { auto: AutoModeOutlined, manual: TouchAppOutlined, retry: ReplayOutlined } as const
 
 type Props = {
@@ -59,6 +62,26 @@ function AttemptCell({ item }: { item: LeadVoiceCallItem }): React.ReactElement 
   )
 }
 
+function InterestCell({ item }: { item: LeadVoiceCallItem }): React.ReactElement {
+  const { analysis } = item
+  const isPoorConnection = analysis !== undefined && analysis.connection !== "good"
+  return (
+    <Stack spacing={0.25} alignItems="flex-start">
+      <LeadVoiceInterestChipCP level={analysis?.interestLevel} score={analysis?.interestScore} />
+      {analysis && isPoorConnection ? (
+        <Typography variant="caption" color="error.main">
+          {s.analysis.connectionShort[analysis.connection]}
+        </Typography>
+      ) : null}
+      {analysis && analysis.projectQuestionCount > 0 ? (
+        <Typography variant="caption" color="text.secondary">
+          {s.analysis.questionsCount(analysis.projectQuestionCount)}
+        </Typography>
+      ) : null}
+    </Stack>
+  )
+}
+
 /** Flat audit table: one row per call attempt. */
 export default function LeadVoiceCallsFlatTableCP({ hasActiveFilters, onClearFilters }: Props): React.ReactElement {
   const dispatch = useAppDispatch()
@@ -67,6 +90,7 @@ export default function LeadVoiceCallsFlatTableCP({ hasActiveFilters, onClearFil
   const error = useAppSelector((state) => state.leadVoiceCalls.error)
   const selectedCallId = useAppSelector((state) => state.leadVoiceCalls.selectedCallId)
   const openCall = (callId: string) => void dispatch(openLeadVoiceCallThunk(callId))
+  const openWhatsapp = (callId: string) => void dispatch(openLeadVoiceWhatsappThunk(callId))
   return (
     <TableContainer sx={{ overflowX: "auto" }}>
       <Table size="small">
@@ -78,6 +102,8 @@ export default function LeadVoiceCallsFlatTableCP({ hasActiveFilters, onClearFil
             <TableCell>{s.colAttempt}</TableCell>
             <TableCell>{s.colResult}</TableCell>
             <TableCell align="right">{s.colDuration}</TableCell>
+            <TableCell>{s.analysis.columnInterest}</TableCell>
+            <TableCell align="right">{s.analysis.columnFlow}</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -106,14 +132,33 @@ export default function LeadVoiceCallsFlatTableCP({ hasActiveFilters, onClearFil
                 <WhenCell item={item} />
               </TableCell>
               <TableCell>
-                <Typography variant="body2" fontWeight={600}>
-                  {item.customerName || item.phone || "—"}
-                </Typography>
-                {item.customerName ? (
-                  <Typography variant="caption" color="text.secondary">
-                    {item.phone}
-                  </Typography>
-                ) : null}
+                <Stack direction="row" spacing={0.5} alignItems="flex-start" justifyContent="space-between">
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography variant="body2" fontWeight={600}>
+                      {item.customerName || item.phone || "—"}
+                    </Typography>
+                    {item.customerName ? (
+                      <Typography variant="caption" color="text.secondary">
+                        {item.phone}
+                      </Typography>
+                    ) : null}
+                  </Box>
+                  {item.hasWhatsappConversation ? (
+                    <Tooltip title={s.openWhatsapp}>
+                      <IconButton
+                        size="small"
+                        aria-label={s.openWhatsapp}
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          openWhatsapp(item.callId)
+                        }}
+                        sx={{ color: "success.main", mt: -0.25 }}
+                      >
+                        <WhatsAppIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  ) : null}
+                </Stack>
               </TableCell>
               <TableCell>
                 <ProjectChipsCP projectTitle={item.projectTitle} emptyLabel={s.noProject} />
@@ -126,6 +171,12 @@ export default function LeadVoiceCallsFlatTableCP({ hasActiveFilters, onClearFil
               </TableCell>
               <TableCell align="right" sx={{ fontVariantNumeric: "tabular-nums" }}>
                 {formatCallDuration(item.durationSeconds, s.noDuration)}
+              </TableCell>
+              <TableCell>
+                <InterestCell item={item} />
+              </TableCell>
+              <TableCell align="right" sx={{ fontVariantNumeric: "tabular-nums" }}>
+                {item.analysis ? `${item.analysis.flowScore}%` : s.analysis.noAnalysis}
               </TableCell>
             </TableRow>
           ))}

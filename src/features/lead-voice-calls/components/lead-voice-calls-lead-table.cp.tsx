@@ -4,27 +4,31 @@ import {
   Chip,
   Collapse,
   IconButton,
+  Stack,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
+  Tooltip,
   Typography,
 } from "@mui/material"
 import { KeyboardArrowDown, KeyboardArrowRight } from "@mui/icons-material"
+import WhatsAppIcon from "@mui/icons-material/WhatsApp"
 import moment from "moment"
 import ProjectChipsCP from "../../../app/components/project-chips.cp"
 import { useAppDispatch, useAppSelector } from "../../../app/hooks"
 import { leadVoiceCallsStrings as s } from "../../../i18n/locales/lead-voice-calls.strings"
 import { formatCallDuration } from "../business-logic/format-call-duration"
-import { openLeadVoiceCallThunk } from "../slice/lead-voice-calls.slice"
+import { openLeadVoiceCallThunk, openLeadVoiceWhatsappThunk } from "../slice/lead-voice-calls.slice"
 import type { LeadVoiceCallLeadGroup } from "../types/lead-voice-calls.types"
 import LeadVoiceAttemptLadderCP from "./lead-voice-attempt-ladder.cp"
 import LeadVoiceCallStatusChipCP from "./lead-voice-call-status-chip.cp"
+import LeadVoiceInterestChipCP from "./lead-voice-interest-chip.cp"
 import { LeadVoiceCallsEmptyRow, LeadVoiceCallsLoadingRows } from "./lead-voice-calls-table-states.cp"
 
-const COLUMN_COUNT = 7
+const COLUMN_COUNT = 8
 
 type Props = {
   readonly hasActiveFilters: boolean
@@ -36,10 +40,19 @@ type GroupRowProps = {
   isOpen: boolean
   onToggle: () => void
   onOpenCall: (callId: string) => void
+  onOpenWhatsapp: (callId: string) => void
   selectedCallId: string | null
 }
 
-function ExpandedAttempts({ group, onOpenCall, selectedCallId }: Omit<GroupRowProps, "isOpen" | "onToggle">): React.ReactElement {
+function latestAttemptCallId(group: LeadVoiceCallLeadGroup): string {
+  return group.attempts[group.attempts.length - 1]?.callId ?? group.attempts[0]?.callId ?? ""
+}
+
+function ExpandedAttempts({
+  group,
+  onOpenCall,
+  selectedCallId,
+}: Pick<GroupRowProps, "group" | "onOpenCall" | "selectedCallId">): React.ReactElement {
   return (
     <Box sx={{ py: 1, pl: { xs: 0, md: 6 } }}>
       <Table size="small" aria-label={s.attemptsCount(group.attemptCount)}>
@@ -80,8 +93,16 @@ function ExpandedAttempts({ group, onOpenCall, selectedCallId }: Omit<GroupRowPr
   )
 }
 
-function GroupRows({ group, isOpen, onToggle, onOpenCall, selectedCallId }: GroupRowProps): React.ReactElement {
+function GroupRows({
+  group,
+  isOpen,
+  onToggle,
+  onOpenCall,
+  onOpenWhatsapp,
+  selectedCallId,
+}: GroupRowProps): React.ReactElement {
   const showBookedHint = group.isBooked && group.latestStatus !== "booked"
+  const whatsappCallId = latestAttemptCallId(group)
   return (
     <>
       <TableRow hover onClick={onToggle} sx={{ cursor: "pointer", "& > td": { borderBottom: isOpen ? 0 : undefined } }}>
@@ -99,14 +120,33 @@ function GroupRows({ group, isOpen, onToggle, onOpenCall, selectedCallId }: Grou
           </IconButton>
         </TableCell>
         <TableCell>
-          <Typography variant="body2" fontWeight={600}>
-            {group.customerName || group.phone || "—"}
-          </Typography>
-          {group.customerName ? (
-            <Typography variant="caption" color="text.secondary">
-              {group.phone}
-            </Typography>
-          ) : null}
+          <Stack direction="row" spacing={0.5} alignItems="flex-start" justifyContent="space-between">
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="body2" fontWeight={600}>
+                {group.customerName || group.phone || "—"}
+              </Typography>
+              {group.customerName ? (
+                <Typography variant="caption" color="text.secondary">
+                  {group.phone}
+                </Typography>
+              ) : null}
+            </Box>
+            {group.hasWhatsappConversation && whatsappCallId ? (
+              <Tooltip title={s.openWhatsapp}>
+                <IconButton
+                  size="small"
+                  aria-label={s.openWhatsapp}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    onOpenWhatsapp(whatsappCallId)
+                  }}
+                  sx={{ color: "success.main", mt: -0.25 }}
+                >
+                  <WhatsAppIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            ) : null}
+          </Stack>
         </TableCell>
         <TableCell>
           <ProjectChipsCP projectTitle={group.projectTitle} emptyLabel={s.noProject} />
@@ -123,6 +163,16 @@ function GroupRows({ group, isOpen, onToggle, onOpenCall, selectedCallId }: Grou
             <LeadVoiceCallStatusChipCP status={group.latestStatus} />
             {showBookedHint ? <Chip size="small" variant="outlined" color="success" label={s.status.booked} /> : null}
           </Box>
+        </TableCell>
+        <TableCell>
+          <Stack spacing={0.25} alignItems="flex-start">
+            <LeadVoiceInterestChipCP level={group.interestLevel} score={group.interestScore} />
+            {group.projectQuestionCount > 0 ? (
+              <Typography variant="caption" color="text.secondary">
+                {s.analysis.questionsCount(group.projectQuestionCount)}
+              </Typography>
+            ) : null}
+          </Stack>
         </TableCell>
         <TableCell>
           <Typography variant="body2" sx={{ fontVariantNumeric: "tabular-nums" }}>
@@ -163,6 +213,7 @@ export default function LeadVoiceCallsLeadTableCP({ hasActiveFilters, onClearFil
       return next
     })
   const openCall = (callId: string) => void dispatch(openLeadVoiceCallThunk(callId))
+  const openWhatsapp = (callId: string) => void dispatch(openLeadVoiceWhatsappThunk(callId))
   return (
     <TableContainer sx={{ overflowX: "auto", opacity: loading && groups.length > 0 ? 0.6 : 1, transition: "opacity 150ms" }}>
       <Table size="small">
@@ -173,6 +224,7 @@ export default function LeadVoiceCallsLeadTableCP({ hasActiveFilters, onClearFil
             <TableCell>{s.colProject}</TableCell>
             <TableCell>{s.colAttempts}</TableCell>
             <TableCell>{s.colResult}</TableCell>
+            <TableCell>{s.analysis.columnInterest}</TableCell>
             <TableCell>{s.colLatest}</TableCell>
             <TableCell align="right">{s.colTotalTime}</TableCell>
           </TableRow>
@@ -193,6 +245,7 @@ export default function LeadVoiceCallsLeadTableCP({ hasActiveFilters, onClearFil
               isOpen={openSessionIds.has(group.sessionId)}
               onToggle={() => toggle(group.sessionId)}
               onOpenCall={openCall}
+              onOpenWhatsapp={openWhatsapp}
               selectedCallId={selectedCallId}
             />
           ))}
