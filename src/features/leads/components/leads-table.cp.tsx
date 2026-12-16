@@ -64,6 +64,7 @@ import {
   startLeadVoiceCallThunk,
 } from "../slice/leads.slice"
 import type { LeadListItem } from "../types/leads.types"
+import LeadsAssigneeCellCP from "./leads-assignee-cell.cp"
 import LeadsDetailStripCP from "./leads-detail-strip.cp"
 import LeadsSourceChipCP from "./leads-source-chip.cp"
 
@@ -128,13 +129,6 @@ export default function LeadsTableCP(): React.ReactElement {
     }
   }, [dialogOpen])
 
-  const userName = (userId?: string): string => {
-    if (!userId) return s.unassigned
-    const user = users.find((row) => row._id === userId)
-    if (!user) return userId
-    return `${user.name ?? ""} ${user.lastName ?? ""}`.trim() || userId
-  }
-
   const openDetail = (item: LeadListItem): void => {
     setDetailLead(item)
     void dispatch(fetchCustomerAdminDetailThunk(item.id))
@@ -182,6 +176,9 @@ export default function LeadsTableCP(): React.ReactElement {
       setVoiceCallTarget(null)
     }
   }
+
+  const liveDetailLead =
+    detailLead == null ? null : items.find((item) => item.id === detailLead.id) ?? detailLead
 
   if (loading && items.length === 0) {
     return (
@@ -291,7 +288,11 @@ export default function LeadsTableCP(): React.ReactElement {
                       />
                     </TableCell>
                   ) : null}
-                  {isVisible("assignee") ? <TableCell>{userName(item.assignedTo)}</TableCell> : null}
+                  {isVisible("assignee") ? (
+                    <TableCell>
+                      <LeadsAssigneeCellCP lead={item} users={users} />
+                    </TableCell>
+                  ) : null}
                   {isVisible("project") ? (
                     <TableCell>
                       <ProjectChipsCP
@@ -417,15 +418,16 @@ export default function LeadsTableCP(): React.ReactElement {
       />
       <CustomerDetailDialogCP
         leadStrip={
-          detailLead ? (
+          liveDetailLead ? (
             <LeadsDetailStripCP
-              lead={detailLead}
-              converting={convertingId === detailLead.id}
-              calling={callingId === detailLead.id}
-              onConvert={() => openConvert(detailLead)}
+              lead={liveDetailLead}
+              users={users}
+              converting={convertingId === liveDetailLead.id}
+              calling={callingId === liveDetailLead.id}
+              onConvert={() => openConvert(liveDetailLead)}
               onStartVoiceCall={() => {
                 dispatch(clearLeadsNoticeAct())
-                setVoiceCallTarget(detailLead)
+                setVoiceCallTarget(liveDetailLead)
               }}
             />
           ) : undefined

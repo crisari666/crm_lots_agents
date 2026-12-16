@@ -1,6 +1,7 @@
 import React from "react"
 import { Box, Chip, IconButton, Stack, Tooltip, Typography } from "@mui/material"
 import { PersonAddAlt1, PhoneInTalk } from "@mui/icons-material"
+import type UserInterface from "../../../app/models/user-interface"
 import { leadsStrings as s } from "../../../i18n/locales/leads.strings"
 import { canConvertLead } from "../business-logic/can-convert-lead"
 import {
@@ -8,10 +9,12 @@ import {
   isLeadVoiceCallBlocked,
 } from "../business-logic/can-start-lead-voice-call"
 import type { LeadListItem } from "../types/leads.types"
+import LeadsAssigneeCellCP from "./leads-assignee-cell.cp"
 import LeadsSourceChipCP from "./leads-source-chip.cp"
 
 type Props = {
   lead: LeadListItem
+  users: UserInterface[]
   converting: boolean
   calling: boolean
   onConvert: () => void
@@ -23,6 +26,7 @@ type Props = {
  */
 export default function LeadsDetailStripCP({
   lead,
+  users,
   converting,
   calling,
   onConvert,
@@ -63,6 +67,7 @@ export default function LeadsDetailStripCP({
             {lead.metaFormName?.trim() ? (
               <Chip size="small" variant="outlined" label={lead.metaFormName.trim()} />
             ) : null}
+            <LeadsAssigneeCellCP lead={lead} users={users} />
           </Stack>
         </Box>
         <Stack direction="row" spacing={0.25} alignItems="center">
