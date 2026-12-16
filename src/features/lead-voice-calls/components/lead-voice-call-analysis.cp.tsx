@@ -76,6 +76,7 @@ function Headline({ analysis, isRedial }: { analysis: LeadVoiceCallAnalysis; isR
         <Chip size="small" variant="outlined" label={s.leadChoice[analysis.leadChoice]} />
         {analysis.declined ? <Chip size="small" color="warning" variant="outlined" label={s.flags.declined} /> : null}
         {analysis.hostile ? <Chip size="small" color="error" variant="outlined" label={s.flags.hostile} /> : null}
+        {analysis.whatsappRequested ? <Chip size="small" color="info" variant="outlined" label={s.flags.whatsappRequested} /> : null}
       </Stack>
       {analysis.connectionReason ? (
         <Typography variant="body2" color="text.secondary">

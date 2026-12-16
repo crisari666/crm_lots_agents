@@ -42,6 +42,7 @@ export type LeadVoiceCallAnalysis = {
   interestLevel: LeadVoiceInterestLevel
   declined: boolean
   hostile: boolean
+  whatsappRequested?: boolean
   analyzedAt: string
   model: string
 }

@@ -104,7 +104,7 @@ export const leadVoiceCallsStrings = {
       booked: "Cita agendada",
     },
     leadChoice: { schedule: "Eligió agendar", info: "Pidió más información", none: "No eligió" },
-    flags: { declined: "Rechazó la llamada", hostile: "Tono hostil" },
+    flags: { declined: "Rechazó la llamada", hostile: "Tono hostil", whatsappRequested: "Pidió WhatsApp" },
     redialNote: "Esta llamada se vuelve a marcar por la estrategia de reintentos.",
     analyzedAt: (when: string) => `Analizada ${when}`,
     emptyTitle: "Sin análisis todavía",
