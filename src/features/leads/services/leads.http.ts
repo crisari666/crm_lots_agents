@@ -51,3 +51,15 @@ export async function startAdminLeadVoiceCall(
   )
   return response.data
 }
+
+/** Sets customer.assignedTo for a lead row. Empty string unassigns. */
+export async function assignAdminLeadAssignee(
+  customerId: string,
+  assignedTo: string
+): Promise<void> {
+  await customersMsAxios.patch(
+    `admin/customer/${encodeURIComponent(customerId)}/assignee`,
+    { assignedTo },
+    auth()
+  )
+}

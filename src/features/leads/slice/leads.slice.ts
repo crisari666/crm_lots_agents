@@ -2,7 +2,12 @@ import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/tool
 import axios from "axios"
 import { leadsStrings as s } from "../../../i18n/locales/leads.strings"
 import { listMetaLeadForms } from "../../meta-lead-forms/services/meta-lead-forms.http"
-import { convertAdminLead, listAdminLeads, startAdminLeadVoiceCall } from "../services/leads.http"
+import {
+  assignAdminLeadAssignee,
+  convertAdminLead,
+  listAdminLeads,
+  startAdminLeadVoiceCall,
+} from "../services/leads.http"
 import type {
   LeadFormOption,
   LeadLifecycleStatus,
@@ -36,6 +41,7 @@ export type LeadsState = {
   formOptionsLoaded: boolean
   convertingId: string | null
   callingId: string | null
+  assigningId: string | null
   actionNotice: string | null
   actionError: string | null
 }
@@ -60,6 +66,7 @@ const initialState: LeadsState = {
   formOptionsLoaded: false,
   convertingId: null,
   callingId: null,
+  assigningId: null,
   actionNotice: null,
   actionError: null,
 }
@@ -134,6 +141,23 @@ export const convertLeadThunk = createAsyncThunk(
   }
 )
 
+export const assignLeadAssigneeThunk = createAsyncThunk<
+  { customerId: string; assignedTo?: string },
+  { customerId: string; assignedTo: string },
+  { rejectValue: string }
+>("leads/assignAssignee", async ({ customerId, assignedTo }, { rejectWithValue }) => {
+  const trimmed = assignedTo.trim()
+  try {
+    await assignAdminLeadAssignee(customerId, trimmed)
+    return {
+      customerId,
+      ...(trimmed ? { assignedTo: trimmed } : {}),
+    }
+  } catch (err: unknown) {
+    return rejectWithValue(axiosMessage(err, s.assignError))
+  }
+})
+
 export const startLeadVoiceCallThunk = createAsyncThunk<
   StartLeadVoiceCallResponse,
   string,
@@ -202,6 +226,30 @@ const leadsSlice = createSlice({
       .addCase(convertLeadThunk.rejected, (state, action) => {
         state.convertingId = null
         state.actionError = (action.payload as string) ?? s.convertError
+      })
+      .addCase(assignLeadAssigneeThunk.pending, (state, action) => {
+        state.assigningId = action.meta.arg.customerId
+        state.actionError = null
+      })
+      .addCase(assignLeadAssigneeThunk.fulfilled, (state, action) => {
+        state.assigningId = null
+        state.items = state.items.map((item) => {
+          if (item.id !== action.payload.customerId) {
+            return item
+          }
+          const next: LeadListItem = { ...item }
+          if (action.payload.assignedTo) {
+            next.assignedTo = action.payload.assignedTo
+          } else {
+            delete next.assignedTo
+          }
+          return next
+        })
+        state.actionNotice = action.payload.assignedTo ? s.assignSuccess : s.unassignSuccess
+      })
+      .addCase(assignLeadAssigneeThunk.rejected, (state, action) => {
+        state.assigningId = null
+        state.actionError = action.payload ?? s.assignError
       })
       .addCase(startLeadVoiceCallThunk.pending, (state, action) => {
         state.callingId = action.meta.arg
