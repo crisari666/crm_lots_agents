@@ -16,8 +16,29 @@ type PendingAction = "restart" | "delete" | "startVoice" | null
 /** Only a live dial attempt blocks; stale in_progress can redial (backend TTL). */
 const VOICE_CALL_BLOCKED: ReadonlySet<LeadVoiceCallStatus> = new Set(["dialing"])
 
+type Props = {
+  readonly sessionId: string
+  /** When false, always show restart (leads inbox drawer). Default keeps voice sessions on start-voice. */
+  readonly showStartVoice?: boolean
+  readonly onDeleted?: () => void
+  readonly onRestarted?: (notice: string) => void
+}
+
+function resolveRestartNotice(payload: {
+  sent?: boolean
+  reason?: string
+}): string {
+  if (payload.reason === "v2_waits_for_customer") return s.restartV2Waits
+  return payload.sent ? s.restartSent : s.restartNotSent
+}
+
 /** Restart / delete / voice dial buttons of the drawer footer, each behind a confirmation dialog. */
-export default function LeadConversationActionsCP({ sessionId }: { sessionId: string }): React.ReactElement {
+export default function LeadConversationActionsCP({
+  sessionId,
+  showStartVoice = true,
+  onDeleted,
+  onRestarted,
+}: Props): React.ReactElement {
   const dispatch = useAppDispatch()
   const isRunning = useAppSelector((state) => state.leadConversations.isActionRunning)
   const actionError = useAppSelector((state) => state.leadConversations.actionError)
@@ -25,7 +46,7 @@ export default function LeadConversationActionsCP({ sessionId }: { sessionId: st
     state.leadConversations.items.find((row) => row.sessionId === sessionId)
   )
   const [pendingAction, setPendingAction] = useState<PendingAction>(null)
-  const isVoiceSession = item?.flowVersion === "voice"
+  const isVoiceSession = showStartVoice && item?.flowVersion === "voice"
   const voiceStatus = item?.voiceCallStatus
   const isVoiceBlocked =
     voiceStatus != null && VOICE_CALL_BLOCKED.has(voiceStatus)
@@ -36,7 +57,16 @@ export default function LeadConversationActionsCP({ sessionId }: { sessionId: st
         : pendingAction === "startVoice"
           ? await dispatch(startLeadVoiceCallThunk(sessionId))
           : await dispatch(restartLeadConversationThunk(sessionId))
-    if (result.meta.requestStatus === "fulfilled") setPendingAction(null)
+    if (result.meta.requestStatus !== "fulfilled") return
+    setPendingAction(null)
+    if (pendingAction === "delete") {
+      onDeleted?.()
+      return
+    }
+    if (pendingAction === "restart") {
+      const payload = result.payload as { sent?: boolean; reason?: string }
+      onRestarted?.(resolveRestartNotice(payload))
+    }
   }
   const isDelete = pendingAction === "delete"
   const isStartVoice = pendingAction === "startVoice"

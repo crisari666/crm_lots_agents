@@ -71,6 +71,7 @@ export type LeadVoiceCallsState = {
   transcript: LeadVoiceCallTranscriptLine[]
   transcriptLoading: boolean
   transcriptError: string | null
+  whatsappReloadNonce: number
 }
 
 type ThunkState = { leadVoiceCalls: LeadVoiceCallsState }
@@ -118,6 +119,7 @@ const initialState: LeadVoiceCallsState = {
   transcript: [],
   transcriptLoading: false,
   transcriptError: null,
+  whatsappReloadNonce: 0,
 }
 
 function axiosMessage(err: unknown, fallback: string): string {
@@ -243,6 +245,7 @@ function clearDrawerState(state: LeadVoiceCallsState): void {
   state.transcript = []
   state.transcriptError = null
   state.drawerChannel = "voip"
+  state.whatsappReloadNonce = 0
 }
 
 /** Selects a call and loads its detail + transcript (AI VoIP channel). */
@@ -344,6 +347,9 @@ const leadVoiceCallsSlice = createSlice({
     setLeadVoiceOpenedFromSessionAct: (state, action: PayloadAction<boolean>) => {
       state.openedFromSession = action.payload
     },
+    bumpLeadVoiceWhatsappReloadAct: (state) => {
+      state.whatsappReloadNonce += 1
+    },
     setLeadVoiceDrawerChannelAct: (state, action: PayloadAction<LeadVoiceDrawerChannel>) => {
       state.drawerChannel = action.payload
     },
@@ -444,6 +450,7 @@ export const {
   setLeadVoiceDrawerSessionAct,
   openLeadVoiceSessionAct,
   setLeadVoiceOpenedFromSessionAct,
+  bumpLeadVoiceWhatsappReloadAct,
   setLeadVoiceDrawerChannelAct,
 } = leadVoiceCallsSlice.actions
 export default leadVoiceCallsSlice.reducer

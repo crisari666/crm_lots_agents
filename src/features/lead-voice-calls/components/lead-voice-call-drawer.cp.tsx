@@ -12,6 +12,7 @@ import LeadVoiceCallAnalysisCP from "./lead-voice-call-analysis.cp"
 import LeadVoiceCallAttemptsListCP from "./lead-voice-call-attempts-list.cp"
 import LeadVoiceCallDrawerHeaderCP from "./lead-voice-call-drawer-header.cp"
 import LeadVoiceCallTranscriptCP from "./lead-voice-call-transcript.cp"
+import LeadVoiceSessionActionsCP from "./lead-voice-session-actions.cp"
 import LeadVoiceSessionDrawerHeaderCP from "./lead-voice-session-drawer-header.cp"
 import LeadVoiceWhatsappPanelCP from "./lead-voice-whatsapp-panel.cp"
 
@@ -161,6 +162,12 @@ function DrawerBody({ sessionId, callId }: { sessionId: string | null; callId: s
           <Box sx={{ p: 2, color: "text.secondary" }}>{s.detailLoadingLabel}</Box>
         )}
       </Box>
+      {openedFromSession && resolvedSessionId ? (
+        <>
+          <Divider />
+          <LeadVoiceSessionActionsCP sessionId={resolvedSessionId} />
+        </>
+      ) : null}
     </>
   )
 }

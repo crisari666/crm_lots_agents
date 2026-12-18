@@ -187,6 +187,10 @@ const leadsSlice = createSlice({
       state.actionNotice = null
       state.actionError = null
     },
+    setLeadsNoticeAct: (state, action: PayloadAction<string>) => {
+      state.actionNotice = action.payload
+      state.actionError = null
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -266,5 +270,6 @@ const leadsSlice = createSlice({
   },
 })
 
-export const { setLeadsFiltersAct, setLeadsPageAct, clearLeadsNoticeAct } = leadsSlice.actions
+export const { setLeadsFiltersAct, setLeadsPageAct, clearLeadsNoticeAct, setLeadsNoticeAct } =
+  leadsSlice.actions
 export default leadsSlice.reducer

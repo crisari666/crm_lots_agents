@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import { Alert, Box, Button, Skeleton, Typography } from "@mui/material"
 import { ChatBubbleOutline } from "@mui/icons-material"
+import { useAppSelector } from "../../../app/hooks"
 import { leadVoiceCallsStrings as s } from "../../../i18n/locales/lead-voice-calls.strings"
 import { listLeadConversationMessages } from "../../lead-conversations/services/lead-conversations.http"
 import LeadConversationMessageBubbleCP from "../../lead-conversations/components/lead-conversation-message-bubble.cp"
@@ -37,6 +38,7 @@ function isWhatsappMessage(message: LeadConversationMessage): boolean {
 
 /** Read-only WhatsApp thread for the lead session (excludes voice transcript lines). */
 export default function LeadVoiceWhatsappPanelCP({ sessionId }: Props): React.ReactElement {
+  const reloadNonce = useAppSelector((state) => state.leadVoiceCalls.whatsappReloadNonce)
   const [messages, setMessages] = useState<LeadConversationMessage[]>([])
   const [nextBefore, setNextBefore] = useState<string | undefined>()
   const [loading, setLoading] = useState(true)
@@ -64,7 +66,7 @@ export default function LeadVoiceWhatsappPanelCP({ sessionId }: Props): React.Re
     setMessages([])
     setNextBefore(undefined)
     void loadPage()
-  }, [loadPage])
+  }, [loadPage, reloadNonce])
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" })
   }, [latestMessageId])
