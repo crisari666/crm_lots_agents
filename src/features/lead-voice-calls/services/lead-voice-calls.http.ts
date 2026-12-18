@@ -6,6 +6,7 @@ import type {
   LeadVoiceCallsPage,
   LeadVoiceCallsQueryParams,
   LeadVoiceCallsSummary,
+  LeadVoiceSessionDrawer,
 } from "../types/lead-voice-calls.types"
 
 const BASE_PATH = "admin/customer/lead-voice-calls/calls"
@@ -69,5 +70,13 @@ export async function analyzeLeadVoiceCall(callId: string): Promise<LeadVoiceCal
 
 export async function getLeadVoiceCallTranscript(callId: string): Promise<LeadVoiceCallTranscript> {
   const response = await customersMsAxios.get<LeadVoiceCallTranscript>(`${callPath(callId)}/transcript`, auth())
+  return response.data
+}
+
+export async function getLeadVoiceSessionDrawer(sessionId: string): Promise<LeadVoiceSessionDrawer> {
+  const response = await customersMsAxios.get<LeadVoiceSessionDrawer>(
+    `${BASE_PATH}/by-session/${encodeURIComponent(sessionId)}`,
+    auth(),
+  )
   return response.data
 }

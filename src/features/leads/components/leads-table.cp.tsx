@@ -44,18 +44,12 @@ import { leadsStrings as s } from "../../../i18n/locales/leads.strings"
 import { fetchUsersThunk } from "../../users-list/slice/user-list.slice"
 import { fetchCustomerAdminDetailThunk } from "../../customer-v2/redux/customer-v2.slice"
 import CustomerDetailDialogCP from "../../customer-v2/components/customer-detail-dialog.cp"
-import {
-  fetchLeadConversationMessagesThunk,
-  selectLeadConversationAct,
-  setLeadConversationDrawerScheduleAct,
-  upsertLeadConversationItemAct,
-} from "../../lead-conversations/slice/lead-conversations.slice"
+import { openLeadVoiceSessionThunk } from "../../lead-voice-calls/slice/lead-voice-calls.slice"
 import { canConvertLead } from "../business-logic/can-convert-lead"
 import {
   hasDialableLeadPhone,
   isLeadVoiceCallBlocked,
 } from "../business-logic/can-start-lead-voice-call"
-import { mapLeadToConversationItem } from "../business-logic/map-lead-to-conversation-item"
 import {
   clearLeadsNoticeAct,
   convertLeadThunk,
@@ -135,14 +129,11 @@ export default function LeadsTableCP(): React.ReactElement {
   }
 
   const openConversation = (item: LeadListItem): void => {
-    const mapped = mapLeadToConversationItem(item)
-    if (!mapped) {
+    const sessionId = item.leadSession?.sessionId?.trim()
+    if (!sessionId) {
       return
     }
-    dispatch(upsertLeadConversationItemAct(mapped))
-    dispatch(selectLeadConversationAct(mapped.sessionId))
-    dispatch(setLeadConversationDrawerScheduleAct(item.scheduledCall ?? null))
-    void dispatch(fetchLeadConversationMessagesThunk({ sessionId: mapped.sessionId }))
+    void dispatch(openLeadVoiceSessionThunk({ sessionId, channel: "whatsapp" }))
   }
 
   const openConvert = (item: LeadListItem): void => {

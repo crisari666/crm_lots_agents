@@ -7,6 +7,7 @@ import {
   getLeadVoiceCallDetail,
   getLeadVoiceCallsSummary,
   getLeadVoiceCallTranscript,
+  getLeadVoiceSessionDrawer,
   listLeadVoiceCalls,
   listLeadVoiceCallsGroupedByLead,
 } from "../services/lead-voice-calls.http"
@@ -25,6 +26,8 @@ import type {
   LeadVoiceCallTranscriptLine,
   LeadVoiceCallTrigger,
   LeadVoiceDrawerChannel,
+  LeadVoiceSessionDrawer,
+  OpenLeadVoiceSessionInput,
 } from "../types/lead-voice-calls.types"
 
 const DEFAULT_RANGE_DAYS = 7
@@ -54,6 +57,11 @@ export type LeadVoiceCallsState = {
   summaryLoading: boolean
   summaryError: string | null
   selectedCallId: string | null
+  selectedSessionId: string | null
+  openedFromSession: boolean
+  sessionLookup: LeadVoiceSessionDrawer | null
+  sessionLookupLoading: boolean
+  sessionLookupError: string | null
   drawerChannel: LeadVoiceDrawerChannel
   detail: LeadVoiceCallDetail | null
   detailLoading: boolean
@@ -96,6 +104,11 @@ const initialState: LeadVoiceCallsState = {
   summaryLoading: false,
   summaryError: null,
   selectedCallId: null,
+  selectedSessionId: null,
+  openedFromSession: false,
+  sessionLookup: null,
+  sessionLookupLoading: false,
+  sessionLookupError: null,
   drawerChannel: "voip",
   detail: null,
   detailLoading: false,
@@ -207,11 +220,41 @@ export const refreshLeadVoiceCallsThunk = createAsyncThunk<void, void>(
   }
 )
 
+function findSessionIdForCall(state: LeadVoiceCallsState, callId: string): string | null {
+  const fromCall = state.calls.find((row) => row.callId === callId)
+  if (fromCall) return fromCall.sessionId
+  for (const group of state.groups) {
+    if (group.attempts.some((attempt) => attempt.callId === callId)) return group.sessionId
+  }
+  if (state.detail?.call.callId === callId) return state.detail.call.sessionId
+  return state.selectedSessionId
+}
+
+function clearDrawerState(state: LeadVoiceCallsState): void {
+  state.selectedCallId = null
+  state.selectedSessionId = null
+  state.openedFromSession = false
+  state.sessionLookup = null
+  state.sessionLookupLoading = false
+  state.sessionLookupError = null
+  state.detail = null
+  state.detailError = null
+  state.analyzeError = null
+  state.transcript = []
+  state.transcriptError = null
+  state.drawerChannel = "voip"
+}
+
 /** Selects a call and loads its detail + transcript (AI VoIP channel). */
 export const openLeadVoiceCallThunk = createAsyncThunk<void, string>(
   "leadVoiceCalls/open",
-  async (callId, { dispatch }) => {
+  async (callId, { dispatch, getState }) => {
+    const current = (getState() as ThunkState).leadVoiceCalls
+    const sessionId = findSessionIdForCall(current, callId)
+    const keepSessionDrawer = current.openedFromSession && sessionId != null && sessionId === current.selectedSessionId
     dispatch(selectLeadVoiceCallAct(callId))
+    if (sessionId) dispatch(setLeadVoiceDrawerSessionAct(sessionId))
+    if (!keepSessionDrawer) dispatch(setLeadVoiceOpenedFromSessionAct(false))
     dispatch(setLeadVoiceDrawerChannelAct("voip"))
     await Promise.all([
       dispatch(fetchLeadVoiceCallDetailThunk(callId)),
@@ -223,12 +266,46 @@ export const openLeadVoiceCallThunk = createAsyncThunk<void, string>(
 /** Opens the drawer on the WhatsApp channel for the given call's session. */
 export const openLeadVoiceWhatsappThunk = createAsyncThunk<void, string>(
   "leadVoiceCalls/openWhatsapp",
-  async (callId, { dispatch }) => {
+  async (callId, { dispatch, getState }) => {
+    const current = (getState() as ThunkState).leadVoiceCalls
+    const sessionId = findSessionIdForCall(current, callId)
+    const keepSessionDrawer = current.openedFromSession && sessionId != null && sessionId === current.selectedSessionId
     dispatch(selectLeadVoiceCallAct(callId))
+    if (sessionId) dispatch(setLeadVoiceDrawerSessionAct(sessionId))
+    if (!keepSessionDrawer) dispatch(setLeadVoiceOpenedFromSessionAct(false))
     dispatch(setLeadVoiceDrawerChannelAct("whatsapp"))
     await Promise.all([
       dispatch(fetchLeadVoiceCallDetailThunk(callId)),
       dispatch(fetchLeadVoiceCallTranscriptThunk(callId)),
+    ])
+  }
+)
+
+export const fetchLeadVoiceSessionDrawerThunk = createAsyncThunk<
+  LeadVoiceSessionDrawer,
+  string,
+  { rejectValue: string }
+>("leadVoiceCalls/fetchSessionDrawer", async (sessionId, { rejectWithValue }) => {
+  try {
+    return await getLeadVoiceSessionDrawer(sessionId)
+  } catch (err: unknown) {
+    return rejectWithValue(axiosMessage(err, s.sessionDrawerError))
+  }
+})
+
+/** Opens the drawer from a lead session (WhatsApp tab by default). */
+export const openLeadVoiceSessionThunk = createAsyncThunk<void, OpenLeadVoiceSessionInput>(
+  "leadVoiceCalls/openSession",
+  async ({ sessionId, channel }, { dispatch }) => {
+    dispatch(openLeadVoiceSessionAct({ sessionId, channel }))
+    const lookup = await dispatch(fetchLeadVoiceSessionDrawerThunk(sessionId))
+    if (!fetchLeadVoiceSessionDrawerThunk.fulfilled.match(lookup)) return
+    const latestCallId = lookup.payload.latestCallId
+    if (!latestCallId) return
+    dispatch(selectLeadVoiceCallAct(latestCallId))
+    await Promise.all([
+      dispatch(fetchLeadVoiceCallDetailThunk(latestCallId)),
+      dispatch(fetchLeadVoiceCallTranscriptThunk(latestCallId)),
     ])
   }
 )
@@ -241,13 +318,31 @@ const leadVoiceCallsSlice = createSlice({
       state.filters = { ...state.filters, ...action.payload }
     },
     selectLeadVoiceCallAct: (state, action: PayloadAction<string | null>) => {
+      if (action.payload == null) {
+        clearDrawerState(state)
+        return
+      }
       state.selectedCallId = action.payload
       state.detail = null
       state.detailError = null
       state.analyzeError = null
       state.transcript = []
       state.transcriptError = null
-      if (action.payload == null) state.drawerChannel = "voip"
+    },
+    setLeadVoiceDrawerSessionAct: (state, action: PayloadAction<string>) => {
+      state.selectedSessionId = action.payload
+    },
+    openLeadVoiceSessionAct: (
+      state,
+      action: PayloadAction<{ sessionId: string; channel: LeadVoiceDrawerChannel }>,
+    ) => {
+      clearDrawerState(state)
+      state.selectedSessionId = action.payload.sessionId
+      state.openedFromSession = true
+      state.drawerChannel = action.payload.channel
+    },
+    setLeadVoiceOpenedFromSessionAct: (state, action: PayloadAction<boolean>) => {
+      state.openedFromSession = action.payload
     },
     setLeadVoiceDrawerChannelAct: (state, action: PayloadAction<LeadVoiceDrawerChannel>) => {
       state.drawerChannel = action.payload
@@ -294,6 +389,21 @@ const leadVoiceCallsSlice = createSlice({
         state.detailLoading = false
         if (action.meta.arg !== state.selectedCallId) return
         state.detail = action.payload
+        if (!state.selectedSessionId) state.selectedSessionId = action.payload.call.sessionId
+      })
+      .addCase(fetchLeadVoiceSessionDrawerThunk.pending, (state) => {
+        state.sessionLookupLoading = true
+        state.sessionLookupError = null
+      })
+      .addCase(fetchLeadVoiceSessionDrawerThunk.fulfilled, (state, action) => {
+        state.sessionLookupLoading = false
+        if (action.meta.arg !== state.selectedSessionId) return
+        state.sessionLookup = action.payload
+      })
+      .addCase(fetchLeadVoiceSessionDrawerThunk.rejected, (state, action) => {
+        state.sessionLookupLoading = false
+        if (action.meta.arg !== state.selectedSessionId) return
+        state.sessionLookupError = action.payload ?? s.sessionDrawerError
       })
       .addCase(fetchLeadVoiceCallDetailThunk.rejected, (state, action) => {
         state.detailLoading = false
@@ -331,6 +441,9 @@ const leadVoiceCallsSlice = createSlice({
 export const {
   setLeadVoiceCallsFiltersAct,
   selectLeadVoiceCallAct,
+  setLeadVoiceDrawerSessionAct,
+  openLeadVoiceSessionAct,
+  setLeadVoiceOpenedFromSessionAct,
   setLeadVoiceDrawerChannelAct,
 } = leadVoiceCallsSlice.actions
 export default leadVoiceCallsSlice.reducer

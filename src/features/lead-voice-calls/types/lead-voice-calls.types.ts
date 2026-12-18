@@ -168,3 +168,17 @@ export type LeadVoiceCallsQueryParams = {
   page?: number
   limit?: number
 }
+
+/** `GET admin/customer/lead-voice-calls/calls/by-session/:sessionId`. */
+export type LeadVoiceSessionDrawer = {
+  sessionId: string
+  latestCallId: string | null
+  customerName: string
+  phone: string
+  hasWhatsappConversation: boolean
+}
+
+export type OpenLeadVoiceSessionInput = {
+  readonly sessionId: string
+  readonly channel: LeadVoiceDrawerChannel
+}

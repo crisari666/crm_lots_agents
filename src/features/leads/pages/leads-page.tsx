@@ -2,7 +2,7 @@ import TimelineOutlinedIcon from "@mui/icons-material/TimelineOutlined"
 import { Box, Button, Stack, Typography } from "@mui/material"
 import { useAppDispatch } from "../../../app/hooks"
 import { leadsStrings as s } from "../../../i18n/locales/leads.strings"
-import LeadConversationChatDrawerCP from "../../lead-conversations/components/lead-conversation-chat-drawer.cp"
+import LeadVoiceCallDrawerCP from "../../lead-voice-calls/components/lead-voice-call-drawer.cp"
 import AssignmentTimelineDialogCP from "../assignment-timeline/components/assignment-timeline-dialog.cp"
 import { openAssignmentTimelineAct } from "../assignment-timeline/slice/assignment-timeline.slice"
 import LeadsFiltersCP from "../components/leads-filters.cp"
@@ -43,7 +43,7 @@ export default function LeadsPage() {
       <LeadsFiltersCP />
       <LeadsTableCP />
       <LeadsNoticeCP />
-      <LeadConversationChatDrawerCP />
+      <LeadVoiceCallDrawerCP />
       <AssignmentTimelineDialogCP />
     </Box>
   )
