@@ -1,5 +1,5 @@
 import React from "react"
-import { Chip, IconButton, TableCell, TableRow, Tooltip, Typography } from "@mui/material"
+import { Chip, IconButton, Stack, TableCell, TableRow, Tooltip, Typography } from "@mui/material"
 import { alpha } from "@mui/material/styles"
 import { HistoryOutlined as HistoryOutlinedIcon, Visibility as VisibilityIcon } from "@mui/icons-material"
 import ProjectChipsCP from "../../../app/components/project-chips.cp"
@@ -55,6 +55,16 @@ export default function CustomerListItemCP({
   const stepLabel = row.currentStep?.trim() ? row.currentStep : "Sin paso"
   const stepColor = row.currentStepColor?.trim()
   const hasStep = Boolean(row.currentStep?.trim())
+  const stepSetAtLabel = row.currentStepSetAt
+    ? new Date(row.currentStepSetAt).toLocaleString("es-CO", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      })
+    : null
   const isCreatorNonPhysical = creatorIsPhysical === false
   const projectIds = (row.interestedProjects ?? []).map((entry) => entry.projectId)
 
@@ -159,24 +169,33 @@ export default function CustomerListItemCP({
       ) : null}
       {isColVisible(visibility, "step") ? (
         <TableCell sx={{ py: 1.5 }}>
-          <Chip
-            label={stepLabel}
-            size="small"
-            variant="outlined"
-            sx={{
-              cursor: "default",
-              ...(stepColor && hasStep
-                ? {
-                    borderColor: stepColor,
-                    bgcolor: alpha(stepColor, 0.14),
-                    color: "text.primary",
-                  }
-                : hasStep
-                  ? { borderColor: "info.main", color: "info.dark" }
-                  : {}),
-            }}
-            color={!stepColor && hasStep ? "info" : "default"}
-          />
+          <Stack spacing={0.5} alignItems="flex-start">
+            <Chip
+              label={stepLabel}
+              size="small"
+              variant="outlined"
+              sx={{
+                cursor: "default",
+                ...(stepColor && hasStep
+                  ? {
+                      borderColor: stepColor,
+                      bgcolor: alpha(stepColor, 0.14),
+                      color: "text.primary",
+                    }
+                  : hasStep
+                    ? { borderColor: "info.main", color: "info.dark" }
+                    : {}),
+              }}
+              color={!stepColor && hasStep ? "info" : "default"}
+            />
+            {stepSetAtLabel ? (
+              <Tooltip title="Fecha en que se asignó este paso">
+                <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: "nowrap" }}>
+                  {stepSetAtLabel}
+                </Typography>
+              </Tooltip>
+            ) : null}
+          </Stack>
         </TableCell>
       ) : null}
       {isColVisible(visibility, "status") ? (

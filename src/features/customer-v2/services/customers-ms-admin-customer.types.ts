@@ -26,6 +26,8 @@ export type CustomerAdminListItem = {
   currentStep?: string
   /** Color from customer_steps when available. */
   currentStepColor?: string
+  /** ISO time when the current step was last assigned. */
+  currentStepSetAt?: string
   /** False when customer disabled in customers-ms. */
   enabled: boolean
   /** True when created from referral flow. */
