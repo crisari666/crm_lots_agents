@@ -4,9 +4,11 @@ export type UsersListState = {
   users: UserInterface[]
   audits: UserInterface[]
   usersOriginal: UserInterface[]
+  allUsers: UserInterface[]
   loading: boolean,
   search_string: string
   gotUsers: boolean
+  gotAllUsers: boolean
   modalChangeofficeState?: ModalChangeUserI
   officeIdFilter: string
   leadsForOfficeChose: UserInterface[],

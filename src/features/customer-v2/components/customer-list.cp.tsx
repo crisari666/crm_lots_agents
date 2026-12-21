@@ -33,7 +33,7 @@ import {
 } from "../../steps-v2/services/customer-steps-v2.service"
 import CustomerDetailDialogCP from "./customer-detail-dialog.cp"
 import CustomerListItemCP from "./customer-list-item.cp"
-import { fetchUsersThunk } from "../../users-list/slice/user-list.slice"
+import { fetchAllUsersThunk, fetchUsersThunk } from "../../users-list/slice/user-list.slice"
 
 const ROWS_PER_PAGE_OPTIONS = [50, 100, 200] as const
 const COLUMN_VISIBILITY_STORAGE_KEY = "crm.customers.columnVisibility.v1"
@@ -76,6 +76,9 @@ export default function CustomerListCP({
     s.users.usersOriginal.length > 0 ? s.users.usersOriginal : s.users.users,
   )
   const gotUsers = useAppSelector((s) => s.users.gotUsers)
+  const allUsers = useAppSelector((s) => s.users.allUsers)
+  const gotAllUsers = useAppSelector((s) => s.users.gotAllUsers)
+  const lookupUsers = gotAllUsers ? allUsers : usersFromSlice
 
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(50)
@@ -110,19 +113,25 @@ export default function CustomerListCP({
 
   const userById = useMemo(() => {
     const map = new Map<string, UserInterface>()
-    for (const user of usersFromSlice) {
+    for (const user of lookupUsers) {
       if (user._id) {
         map.set(user._id, user)
       }
     }
     return map
-  }, [usersFromSlice])
+  }, [lookupUsers])
 
   useEffect(() => {
     if (!gotUsers) {
       void dispatch(fetchUsersThunk({ enable: true }))
     }
   }, [dispatch, gotUsers])
+
+  useEffect(() => {
+    if (!gotAllUsers) {
+      void dispatch(fetchAllUsersThunk())
+    }
+  }, [dispatch, gotAllUsers])
 
   const load = useCallback(async () => {
     const params = {

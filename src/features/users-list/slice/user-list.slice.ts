@@ -21,12 +21,19 @@ const userListInitState: UsersListState = {
   gotUsers: false,
   officeIdFilter: "",
   usersOriginal: [],
+  allUsers: [],
   userRankedForm: userRankedFormInit,
   displayFormRankedUser: false,
-  onlyEnableUsers: true
+  onlyEnableUsers: true,
+  gotAllUsers: false,
 }
 
 export const fetchUsersThunk = createAsyncThunk( "UserList/fetchUsers", async ({enable = false} : {enable?: boolean | undefined}) => await fetchUsers({enable}))
+
+export const fetchAllUsersThunk = createAsyncThunk(
+  "UsersLookup/fetchAllUsers",
+  async () => await fetchUsers({ enable: false }),
+)
 
 export const fetchSubadminsThunk = createAsyncThunk( "UserList/fetchSubadmins", async () => await fetchSubadmins())
 
@@ -124,6 +131,9 @@ export const usersListSlice = createSlice({
       state.usersOriginal = users.slice()
       state.users = users
       state.gotUsers = true
+    }).addCase(fetchAllUsersThunk.fulfilled, (state, action: PayloadAction<UserInterface[]>) => {
+      state.allUsers = action.payload
+      state.gotAllUsers = true
     }).addCase(fetchSubadminsThunk.fulfilled, (state, action: PayloadAction<UserInterface[]>) => {
       state.audits = action.payload
     }).addCase(updateUserOfficeThunk.pending, (state) => {
