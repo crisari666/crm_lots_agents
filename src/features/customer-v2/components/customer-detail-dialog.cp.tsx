@@ -13,7 +13,7 @@ import {
   Tabs,
   Typography,
 } from "@mui/material"
-import { Close as CloseIcon } from "@mui/icons-material"
+import { Close as CloseIcon, HistoryOutlined as HistoryOutlinedIcon } from "@mui/icons-material"
 import { useAppDispatch, useAppSelector } from "../../../app/hooks"
 import type { CustomerAdminDetail, UpdateCustomerAdminBody } from "../services/customers-ms.service"
 import {
@@ -32,6 +32,9 @@ import CustomerPaymentTabCP from "./customer-detail/customer-payment-tab.cp"
 import CustomerMetaLeadTabCP from "./customer-detail/customer-meta-lead-tab.cp"
 import CustomerCaptureTabCP from "./customer-detail/customer-capture-tab.cp"
 import { customerCaptureStrings } from "../../../i18n/locales/customer-capture.strings"
+import { leadsStrings } from "../../../i18n/locales/leads.strings"
+import LeadJourneyDialogCP from "../../leads/lead-journey/components/lead-journey-dialog.cp"
+import { openLeadJourneyThunk } from "../../leads/lead-journey/slice/lead-journey.slice"
 
 type CustomerDetailDialogProps = {
   leadStrip?: React.ReactNode
@@ -114,14 +117,27 @@ export default function CustomerDetailDialogCP({ leadStrip }: CustomerDetailDial
   const form = detailForm
 
   return (
+    <>
     <Dialog open={dialogOpen} onClose={handleClose} maxWidth="md" fullWidth scroll="paper">
       <DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", pr: 1 }}>
         <Typography component="span" variant="h6" fontWeight={600}>
           Detalle del cliente
         </Typography>
-        <IconButton aria-label="cerrar" onClick={handleClose} disabled={detailSaving} size="small" sx={{ cursor: "pointer" }}>
-          <CloseIcon />
-        </IconButton>
+        <Box sx={{ display: "flex", alignItems: "center" }}>
+          {form ? (
+            <Button
+              size="small"
+              startIcon={<HistoryOutlinedIcon />}
+              onClick={() => void dispatch(openLeadJourneyThunk({ customerId: form.id }))}
+              sx={{ cursor: "pointer", mr: 0.5, textTransform: "none" }}
+            >
+              {leadsStrings.journeyOpen}
+            </Button>
+          ) : null}
+          <IconButton aria-label="cerrar" onClick={handleClose} disabled={detailSaving} size="small" sx={{ cursor: "pointer" }}>
+            <CloseIcon />
+          </IconButton>
+        </Box>
       </DialogTitle>
       <DialogContent dividers>
         {detailLoading && (
@@ -196,5 +212,7 @@ export default function CustomerDetailDialogCP({ leadStrip }: CustomerDetailDial
         ) : null}
       </DialogActions>
     </Dialog>
+    <LeadJourneyDialogCP />
+    </>
   )
 }

@@ -30,6 +30,7 @@ import {
 } from "@mui/material"
 import {
   ChatBubbleOutline,
+  HistoryOutlined,
   PersonAddAlt1,
   PersonOutline,
   PhoneInTalk,
@@ -45,6 +46,7 @@ import { fetchUsersThunk } from "../../users-list/slice/user-list.slice"
 import { fetchCustomerAdminDetailThunk } from "../../customer-v2/redux/customer-v2.slice"
 import CustomerDetailDialogCP from "../../customer-v2/components/customer-detail-dialog.cp"
 import { openLeadVoiceSessionThunk } from "../../lead-voice-calls/slice/lead-voice-calls.slice"
+import { openLeadJourneyThunk } from "../lead-journey/slice/lead-journey.slice"
 import { canConvertLead } from "../business-logic/can-convert-lead"
 import {
   hasDialableLeadPhone,
@@ -314,6 +316,23 @@ export default function LeadsTableCP(): React.ReactElement {
                           sx={{ cursor: "pointer" }}
                         >
                           <PersonOutline fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                      <Tooltip title={s.journeyOpen}>
+                        <IconButton
+                          size="small"
+                          aria-label={s.journeyOpen}
+                          onClick={() =>
+                            void dispatch(
+                              openLeadJourneyThunk({
+                                customerId: item.id,
+                                sessionId: item.leadSession?.sessionId,
+                              })
+                            )
+                          }
+                          sx={{ cursor: "pointer" }}
+                        >
+                          <HistoryOutlined fontSize="small" />
                         </IconButton>
                       </Tooltip>
                       {item.leadSession?.sessionId ? (

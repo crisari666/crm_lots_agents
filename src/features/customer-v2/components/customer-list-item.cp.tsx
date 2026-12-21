@@ -1,13 +1,15 @@
 import React from "react"
 import { Chip, IconButton, TableCell, TableRow, Tooltip, Typography } from "@mui/material"
 import { alpha } from "@mui/material/styles"
-import { Visibility as VisibilityIcon } from "@mui/icons-material"
+import { HistoryOutlined as HistoryOutlinedIcon, Visibility as VisibilityIcon } from "@mui/icons-material"
 import ProjectChipsCP from "../../../app/components/project-chips.cp"
 import type { TableColumnVisibility } from "../../../app/hooks/use-table-column-visibility"
 import UserInterface from "../../../app/models/user-interface"
 import { useAppDispatch } from "../../../app/hooks"
 import type { CustomerAdminListItem } from "../services/customers-ms.service"
 import { fetchCustomerAdminDetailThunk } from "../redux/customer-v2.slice"
+import { leadsStrings } from "../../../i18n/locales/leads.strings"
+import { openLeadJourneyThunk } from "../../leads/lead-journey/slice/lead-journey.slice"
 import CustomerAssigneeCellCP from "./customer-assignee-cell.cp"
 
 export type CustomerListItemCPProps = {
@@ -64,7 +66,7 @@ export default function CustomerListItemCP({
         "&:hover": { bgcolor: "action.hover" },
       }}
     >
-      <TableCell sx={{ py: 1, width: 48 }} padding="checkbox">
+      <TableCell sx={{ py: 1, width: 84, whiteSpace: "nowrap" }} padding="checkbox">
         <Tooltip title="Ver detalle">
           <IconButton
             size="small"
@@ -73,6 +75,16 @@ export default function CustomerListItemCP({
             sx={{ cursor: "pointer" }}
           >
             <VisibilityIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title={leadsStrings.journeyOpen}>
+          <IconButton
+            size="small"
+            aria-label={leadsStrings.journeyOpen}
+            onClick={() => void dispatch(openLeadJourneyThunk({ customerId: row.id }))}
+            sx={{ cursor: "pointer" }}
+          >
+            <HistoryOutlinedIcon fontSize="small" />
           </IconButton>
         </Tooltip>
       </TableCell>

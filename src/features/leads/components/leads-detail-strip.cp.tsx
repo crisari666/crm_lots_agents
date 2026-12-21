@@ -1,6 +1,8 @@
 import React from "react"
 import { Box, Chip, IconButton, Stack, Tooltip, Typography } from "@mui/material"
-import { PersonAddAlt1, PhoneInTalk } from "@mui/icons-material"
+import { HistoryOutlined, PersonAddAlt1, PhoneInTalk } from "@mui/icons-material"
+import { useAppDispatch } from "../../../app/hooks"
+import { openLeadJourneyThunk } from "../lead-journey/slice/lead-journey.slice"
 import type UserInterface from "../../../app/models/user-interface"
 import { leadsStrings as s } from "../../../i18n/locales/leads.strings"
 import { canConvertLead } from "../business-logic/can-convert-lead"
@@ -32,6 +34,7 @@ export default function LeadsDetailStripCP({
   onConvert,
   onStartVoiceCall,
 }: Props): React.ReactElement {
+  const dispatch = useAppDispatch()
   const canDial = hasDialableLeadPhone(lead)
   const voiceBlocked = isLeadVoiceCallBlocked(lead)
   return (
@@ -71,6 +74,23 @@ export default function LeadsDetailStripCP({
           </Stack>
         </Box>
         <Stack direction="row" spacing={0.25} alignItems="center">
+          <Tooltip title={s.journeyOpen}>
+            <IconButton
+              size="small"
+              aria-label={s.journeyOpen}
+              onClick={() =>
+                void dispatch(
+                  openLeadJourneyThunk({
+                    customerId: lead.id,
+                    sessionId: lead.leadSession?.sessionId,
+                  })
+                )
+              }
+              sx={{ cursor: "pointer" }}
+            >
+              <HistoryOutlined fontSize="small" />
+            </IconButton>
+          </Tooltip>
           {canDial ? (
             <Tooltip title={voiceBlocked ? s.startVoiceBlocked : s.startVoiceAction}>
               <span>

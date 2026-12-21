@@ -60,6 +60,7 @@ import metaLeadFormsReducer from "../features/meta-lead-forms/slice/meta-lead-fo
 import leadsReducer from "../features/leads/slice/leads.slice";
 import leadAssistantReducer from "../features/lead-assistant/slice/lead-assistant.reducer";
 import assignmentTimelineReducer from "../features/leads/assignment-timeline/slice/assignment-timeline.slice";
+import leadJourneyReducer from "../features/leads/lead-journey/slice/lead-journey.slice";
 import brandingReducer from "../features/branding/slice/branding.slice";
 
 export const store = configureStore({
@@ -155,6 +156,7 @@ export const store = configureStore({
     metaLeadForms: metaLeadFormsReducer,
     leads: leadsReducer,
     assignmentTimeline: assignmentTimelineReducer,
+    leadJourney: leadJourneyReducer,
     leadAssistant: leadAssistantReducer,
     branding: brandingReducer,
   },
