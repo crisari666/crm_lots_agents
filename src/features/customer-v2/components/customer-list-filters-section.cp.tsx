@@ -44,7 +44,10 @@ export default function CustomerListFiltersSectionCP({
     [currentUser, draft.officeId, usersFromSlice],
   )
   const pickerUsers = useMemo(
-    () => filterUsersForCustomerListPickers(usersFromSlice, pickerScopeInput),
+    () =>
+      filterUsersForCustomerListPickers(usersFromSlice, pickerScopeInput).filter(
+        (user) => user.enable !== false,
+      ),
     [pickerScopeInput, usersFromSlice],
   )
   const creatorUsers = useMemo(() => {

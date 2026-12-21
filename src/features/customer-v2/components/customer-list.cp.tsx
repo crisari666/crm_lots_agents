@@ -78,6 +78,10 @@ export default function CustomerListCP({
   const gotUsers = useAppSelector((s) => s.users.gotUsers)
   const allUsers = useAppSelector((s) => s.users.allUsers)
   const gotAllUsers = useAppSelector((s) => s.users.gotAllUsers)
+  const enabledUsers = useMemo(
+    () => usersFromSlice.filter((user) => user.enable !== false),
+    [usersFromSlice],
+  )
   const lookupUsers = gotAllUsers ? allUsers : usersFromSlice
 
   const [page, setPage] = useState(0)
@@ -94,9 +98,9 @@ export default function CustomerListCP({
       resolveCustomerListScopeUserIds({
         currentUser,
         officeId: applied.officeId,
-        users: usersFromSlice,
+        users: lookupUsers,
       }),
-    [applied.officeId, currentUser, usersFromSlice],
+    [applied.officeId, currentUser, lookupUsers],
   )
 
   useEffect(() => {
@@ -315,7 +319,7 @@ export default function CustomerListCP({
                 <CustomerListItemCP
                   key={row.id}
                   row={row}
-                  users={usersFromSlice}
+                  users={enabledUsers}
                   userById={userById}
                   assigneeLookupReady={gotAllUsers}
                   onAssigneeUpdated={() => void load()}
