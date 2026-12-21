@@ -61,6 +61,7 @@ import leadsReducer from "../features/leads/slice/leads.slice";
 import leadAssistantReducer from "../features/lead-assistant/slice/lead-assistant.reducer";
 import assignmentTimelineReducer from "../features/leads/assignment-timeline/slice/assignment-timeline.slice";
 import leadJourneyReducer from "../features/leads/lead-journey/slice/lead-journey.slice";
+import customerMarketingResumeReducer from "../features/customer-v2/redux/customer-marketing-resume.slice";
 import brandingReducer from "../features/branding/slice/branding.slice";
 
 export const store = configureStore({
@@ -157,6 +158,7 @@ export const store = configureStore({
     leads: leadsReducer,
     assignmentTimeline: assignmentTimelineReducer,
     leadJourney: leadJourneyReducer,
+    customerMarketingResume: customerMarketingResumeReducer,
     leadAssistant: leadAssistantReducer,
     branding: brandingReducer,
   },

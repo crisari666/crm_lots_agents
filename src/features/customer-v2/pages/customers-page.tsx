@@ -52,6 +52,7 @@ export default function CustomersPage() {
     <Box sx={{ p: 3 }}>
       <CustomerControlsCP
         onCustomerCreated={() => setListVersion((v) => v + 1)}
+        applied={applied}
         filterDraft={{
           excludeFecha: draft.excludeFecha,
           unassignedOnly: draft.unassignedOnly,

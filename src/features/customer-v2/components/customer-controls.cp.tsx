@@ -5,16 +5,23 @@ import {
   Stack,
   Typography,
 } from "@mui/material"
-import { Add as AddIcon, BarChart as BarChartIcon } from "@mui/icons-material"
-import { useAppSelector } from "../../../app/hooks"
+import { Add as AddIcon, BarChart as BarChartIcon, SummarizeOutlined as SummarizeIcon } from "@mui/icons-material"
+import { useAppDispatch, useAppSelector } from "../../../app/hooks"
+import { leadsStrings as s } from "../../../i18n/locales/leads.strings"
 import AddCustomerDialogCP from "./add-customer-dialog.cp"
 import CustomerFilterTogglesCP from "./customer-filter-toggles.cp"
+import CustomerMarketingResumeDialogCP from "./customer-marketing-resume-dialog.cp"
 import CustomerStepsDistributionDialogCP from "./customer-steps-distribution-dialog.cp"
+import {
+  fetchCustomerMarketingResumeThunk,
+  toMarketingResumeFilterInput,
+} from "../redux/customer-marketing-resume.slice"
 import type { FilterFormState } from "../types/filter-form.types"
 import { aggregateStepsFromListItems } from "../utils/aggregate-steps-from-list-items"
 
 export type CustomerControlsCPProps = {
   onCustomerCreated?: () => void
+  applied: FilterFormState
   filterDraft: Pick<
     FilterFormState,
     "excludeFecha" | "unassignedOnly" | "enabledOnly" | "referralOnly"
@@ -31,13 +38,20 @@ export type CustomerControlsCPProps = {
 
 export default function CustomerControlsCP({
   onCustomerCreated,
+  applied,
   filterDraft,
   onFilterDraftChange,
 }: CustomerControlsCPProps) {
+  const dispatch = useAppDispatch()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [stepsChartOpen, setStepsChartOpen] = useState(false)
+  const [resumeOpen, setResumeOpen] = useState(false)
   const listItems = useAppSelector((s) => s.customerV2.listItems)
   const stepChartRows = useMemo(() => aggregateStepsFromListItems(listItems), [listItems])
+  const handleOpenResume = (): void => {
+    setResumeOpen(true)
+    void dispatch(fetchCustomerMarketingResumeThunk(toMarketingResumeFilterInput(applied)))
+  }
 
   return (
     <Box sx={{ mb: 3 }}>
@@ -62,6 +76,14 @@ export default function CustomerControlsCP({
             sx={{ cursor: "pointer" }}
           >
             Gráfico por paso
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<SummarizeIcon />}
+            onClick={handleOpenResume}
+            sx={{ cursor: "pointer" }}
+          >
+            {s.marketingResumeOpen}
           </Button>
           <Button
             variant="contained"
@@ -89,6 +111,11 @@ export default function CustomerControlsCP({
         onClose={() => setStepsChartOpen(false)}
         rows={stepChartRows}
         pageRowCount={listItems.length}
+      />
+      <CustomerMarketingResumeDialogCP
+        open={resumeOpen}
+        cohort="customers"
+        onClose={() => setResumeOpen(false)}
       />
     </Box>
   )
