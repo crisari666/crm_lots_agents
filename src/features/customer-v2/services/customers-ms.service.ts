@@ -36,6 +36,7 @@ export {
   createCustomerAdmin,
   getCustomerAdminDetail,
   getCustomerMetaLeadMappedFieldsAdmin,
+  retrieveCustomerMetaLeadAdmin,
   getCustomerMetadata,
   putCustomerMetadata,
   listCallLogsAdmin,

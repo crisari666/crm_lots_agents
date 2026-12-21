@@ -68,6 +68,17 @@ export async function getCustomerMetaLeadMappedFieldsAdmin(
   return response.data
 }
 
+export async function retrieveCustomerMetaLeadAdmin(
+  customerId: string
+): Promise<CustomerMetaLeadMappedFieldsResponse> {
+  const response = await customersMsAxios.post<CustomerMetaLeadMappedFieldsResponse>(
+    `admin/customer/${encodeURIComponent(customerId)}/meta-lead-retrieve`,
+    {},
+    auth()
+  )
+  return response.data
+}
+
 /** Stage 3 capture — ventor route `customer/:id/metadata` (JWT shared with admin). */
 export async function getCustomerMetadata(
   customerId: string

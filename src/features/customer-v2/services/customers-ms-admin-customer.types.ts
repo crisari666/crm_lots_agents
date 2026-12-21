@@ -305,7 +305,11 @@ export type CustomerMetaLeadMappedFieldItem = {
 
 export type CustomerMetaLeadMappedFieldsResponse = {
   hasLead: boolean
+  canRetrieve: boolean
   leadgenId?: string
+  formName?: string
+  campaignName?: string
+  adName?: string
   items: CustomerMetaLeadMappedFieldItem[]
 }
 
