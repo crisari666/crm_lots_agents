@@ -11,6 +11,7 @@ import {
   Typography,
 } from "@mui/material"
 import UserInterface from "../../../app/models/user-interface"
+import { customerListStrings } from "../../../i18n/locales/customer-list.strings"
 import type { CustomerAdminListItem } from "../services/customers-ms.service"
 import { assignCustomerAssignee } from "../services/customers-ms.service"
 import AssignUserAutocompleteCP from "./assign-user-autocomplete.cp"
@@ -18,7 +19,8 @@ import AssignUserAutocompleteCP from "./assign-user-autocomplete.cp"
 export type CustomerAssigneeCellCPProps = {
   row: CustomerAdminListItem
   users: UserInterface[]
-  assignedUser: Pick<UserInterface, "name" | "lastName" | "email"> | null
+  assignedUser: UserInterface | null
+  lookupReady: boolean
   onAssigneeUpdated: () => void
 }
 
@@ -26,6 +28,7 @@ export default function CustomerAssigneeCellCP({
   row,
   users,
   assignedUser,
+  lookupReady,
   onAssigneeUpdated,
 }: CustomerAssigneeCellCPProps) {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
@@ -33,17 +36,24 @@ export default function CustomerAssigneeCellCP({
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const open = Boolean(anchorEl)
+  const isDisabledAssignee = assignedUser?.enable === false
 
-  /** Assignee picker: only office users with `physical` (monolith user schema); keep current assignee in list if not physical. */
-  const usersForAssigneePicker = useMemo(
-    () =>
-      users.filter(
-        (u) =>
-          u._id &&
-          (u.physical === true || (Boolean(row.assignedTo) && u._id === row.assignedTo)),
-      ),
-    [users, row.assignedTo],
-  )
+  /** Assignee picker: enabled physical users; keep the current assignee even if disabled or not physical. */
+  const usersForAssigneePicker = useMemo(() => {
+    const enabledPhysical = users.filter(
+      (user) =>
+        user._id &&
+        user.enable !== false &&
+        (user.physical === true || (Boolean(row.assignedTo) && user._id === row.assignedTo)),
+    )
+    if (
+      assignedUser?._id &&
+      !enabledPhysical.some((user) => user._id === assignedUser._id)
+    ) {
+      return [...enabledPhysical, assignedUser]
+    }
+    return enabledPhysical
+  }, [users, row.assignedTo, assignedUser])
 
   useEffect(() => {
     setDraftUserId(row.assignedTo ?? "")
@@ -86,16 +96,16 @@ export default function CustomerAssigneeCellCP({
   }
 
   const assignedDisplayName =
-    `${assignedUser?.name ?? ""} ${assignedUser?.lastName ?? ""}`.trim() || "—"
+    `${assignedUser?.name ?? ""} ${assignedUser?.lastName ?? ""}`.trim()
+  const unresolvedLabel = lookupReady
+    ? customerListStrings.assigneeNotFound
+    : "—"
+  const chipLabel = assignedDisplayName || unresolvedLabel
 
   const trigger = row.assignedTo ? (
-    <Tooltip
-      title={assignedUser?.email?.trim() ? assignedUser.email : "Sin email"}
-      placement="top"
-      enterDelay={400}
-    >
+    <Stack spacing={0.25} alignItems="flex-start">
       <Chip
-        label={assignedDisplayName}
+        label={chipLabel}
         size="small"
         variant="outlined"
         onClick={handleOpen}
@@ -103,9 +113,25 @@ export default function CustomerAssigneeCellCP({
           cursor: "pointer",
           maxWidth: 220,
           "& .MuiChip-label": { overflow: "hidden", textOverflow: "ellipsis" },
+          ...(isDisabledAssignee
+            ? {
+                borderColor: "error.main",
+                color: "error.main",
+              }
+            : {}),
+          ...(!assignedUser && lookupReady
+            ? {
+                color: "text.secondary",
+              }
+            : {}),
         }}
       />
-    </Tooltip>
+      {isDisabledAssignee ? (
+        <Typography variant="caption" color="error" sx={{ lineHeight: 1.2 }}>
+          {customerListStrings.assigneeDisabled}
+        </Typography>
+      ) : null}
+    </Stack>
   ) : (
     <Tooltip title="Clic para asignar usuario" placement="top" enterDelay={400}>
       <Typography

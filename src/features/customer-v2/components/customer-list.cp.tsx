@@ -317,6 +317,7 @@ export default function CustomerListCP({
                   row={row}
                   users={usersFromSlice}
                   userById={userById}
+                  assigneeLookupReady={gotAllUsers}
                   onAssigneeUpdated={() => void load()}
                   visibility={visibility}
                 />

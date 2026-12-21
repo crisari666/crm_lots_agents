@@ -16,6 +16,7 @@ export type CustomerListItemCPProps = {
   row: CustomerAdminListItem
   users: UserInterface[]
   userById: Map<string, UserInterface>
+  assigneeLookupReady: boolean
   onAssigneeUpdated: () => void
   visibility: TableColumnVisibility
 }
@@ -37,6 +38,7 @@ export default function CustomerListItemCP({
   row,
   users,
   userById,
+  assigneeLookupReady,
   onAssigneeUpdated,
   visibility,
 }: CustomerListItemCPProps) {
@@ -125,6 +127,7 @@ export default function CustomerListItemCP({
             row={row}
             users={users}
             assignedUser={assignedUser}
+            lookupReady={assigneeLookupReady}
             onAssigneeUpdated={onAssigneeUpdated}
           />
         </TableCell>
