@@ -6,6 +6,7 @@ import LeadVoiceCallDrawerCP from "../../lead-voice-calls/components/lead-voice-
 import AssignmentTimelineDialogCP from "../assignment-timeline/components/assignment-timeline-dialog.cp"
 import { openAssignmentTimelineAct } from "../assignment-timeline/slice/assignment-timeline.slice"
 import LeadsFiltersCP from "../components/leads-filters.cp"
+import LeadsMarketingResumeButtonCP from "../components/leads-marketing-resume-button.cp"
 import LeadsNoticeCP from "../components/leads-notice.cp"
 import LeadsTableCP from "../components/leads-table.cp"
 
@@ -31,14 +32,17 @@ export default function LeadsPage() {
             {s.subtitle}
           </Typography>
         </Box>
-        <Button
-          variant="outlined"
-          startIcon={<TimelineOutlinedIcon />}
-          onClick={() => dispatch(openAssignmentTimelineAct())}
-          sx={{ cursor: "pointer", flexShrink: 0 }}
-        >
-          {s.timelineOpen}
-        </Button>
+        <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
+          <LeadsMarketingResumeButtonCP />
+          <Button
+            variant="outlined"
+            startIcon={<TimelineOutlinedIcon />}
+            onClick={() => dispatch(openAssignmentTimelineAct())}
+            sx={{ cursor: "pointer", flexShrink: 0 }}
+          >
+            {s.timelineOpen}
+          </Button>
+        </Stack>
       </Stack>
       <LeadsFiltersCP />
       <LeadsTableCP />

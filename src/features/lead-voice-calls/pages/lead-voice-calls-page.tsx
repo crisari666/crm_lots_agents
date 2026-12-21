@@ -6,6 +6,7 @@ import LeadVoiceBookingTemplateButtonCP from "../components/lead-voice-booking-t
 import LeadVoiceBookingTemplateDialogCP from "../components/lead-voice-booking-template-dialog.cp"
 import LeadVoiceCallDrawerCP from "../components/lead-voice-call-drawer.cp"
 import LeadVoiceCallsFiltersCP from "../components/lead-voice-calls-filters.cp"
+import LeadVoiceCallsMarketingResumeButtonCP from "../components/lead-voice-calls-marketing-resume-button.cp"
 import LeadVoiceCallsResultsCP from "../components/lead-voice-calls-results.cp"
 import LeadVoiceCallsSummaryCP from "../components/lead-voice-calls-summary.cp"
 
@@ -28,6 +29,7 @@ export default function LeadVoiceCallsPage() {
           </Typography>
         </Box>
         <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap alignItems="center">
+          <LeadVoiceCallsMarketingResumeButtonCP />
           <LeadVoiceRetryPolicyButtonCP />
           <LeadVoiceBookingTemplateButtonCP />
         </Stack>
