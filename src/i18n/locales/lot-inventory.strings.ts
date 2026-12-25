@@ -21,7 +21,7 @@ export const lotInventoryStrings = {
   viewMap: "Mapa",
   mapUploadTitle: "Mapa KML",
   mapUploadHint:
-    "Sube el KML de polígonos (carpeta Lotes). Nombres 1-12 / 2-3 o ExtendedData stageKey+lotNumber. Sin etapa en el nombre: oeste→1, este→2. El estado se pinta desde el inventario.",
+    "Sube el KML de polígonos (carpeta Lotes). Nombres 1-12 / 1:1A / 1-1B o ExtendedData stageKey+lotNumber. Sin etapa en el nombre: oeste→1, este→2. El estado se pinta desde el inventario.",
   mapUploadDrop: "Suelta un archivo .kml o haz clic para elegir",
   mapUploadButton: "Subir mapa",
   mapSwapStages: "Invertir etapas 1 ↔ 2",

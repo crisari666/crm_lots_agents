@@ -9,6 +9,7 @@ import {
 import { getBoardTileSx } from "./lot-status-chip.cp"
 import { lotInventoryStrings as s } from "../../../../i18n/locales/lot-inventory.strings"
 import type { ProjectLotType } from "../types/lot-inventory.types"
+import { matchesLotSearch } from "../business-logic/matches-lot-search"
 
 function compareLotOrder(a: ProjectLotType, b: ProjectLotType): number {
   const orderDiff = (a.stageOrder ?? 0) - (b.stageOrder ?? 0)
@@ -31,7 +32,16 @@ function filterLots(
       if (stageFilter !== "all" && (lot.stageKey || "default") !== stageFilter) {
         return false
       }
-      if (q && !lot.number.toLowerCase().includes(q)) return false
+      if (
+        q &&
+        !matchesLotSearch({
+          lotNumber: lot.number,
+          stageKey: lot.stageKey,
+          query: q
+        })
+      ) {
+        return false
+      }
       return true
     })
     .slice()

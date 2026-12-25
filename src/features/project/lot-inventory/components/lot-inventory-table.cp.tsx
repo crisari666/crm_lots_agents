@@ -21,6 +21,7 @@ import {
 import { LotStatusChip } from "./lot-status-chip.cp"
 import { lotInventoryStrings as s } from "../../../../i18n/locales/lot-inventory.strings"
 import type { ProjectLotType } from "../types/lot-inventory.types"
+import { matchesLotSearch } from "../business-logic/matches-lot-search"
 
 function formatMoneyCop(n: number): string {
   return new Intl.NumberFormat("es-CO", {
@@ -67,7 +68,16 @@ export default function LotInventoryTableCP() {
         if (stageFilter !== "all" && (lot.stageKey || "default") !== stageFilter) {
           return false
         }
-        if (q && !lot.number.toLowerCase().includes(q)) return false
+        if (
+          q &&
+          !matchesLotSearch({
+            lotNumber: lot.number,
+            stageKey: lot.stageKey,
+            query: q
+          })
+        ) {
+          return false
+        }
         return true
       })
       .slice()

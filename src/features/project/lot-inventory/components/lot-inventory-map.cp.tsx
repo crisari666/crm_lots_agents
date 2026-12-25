@@ -37,6 +37,7 @@ import {
   enableMap3d,
   disableMap3d
 } from "../utils/lot-map-layers.util"
+import { matchesLotSearch } from "../business-logic/matches-lot-search"
 
 function resolveMapboxToken(): string {
   return (import.meta.env.VITE_MAPBOX_ACCESS_TOKEN as string | undefined)?.trim() ?? ""
@@ -67,7 +68,8 @@ export default function LotInventoryMapCP({ projectId }: Props) {
     mapLoading,
     mapError,
     stageFilter,
-    statusFilter
+    statusFilter,
+    searchNumber
   } = useAppSelector((state: RootState) => state.lotInventory)
   const accessToken = resolveMapboxToken()
 
@@ -83,10 +85,20 @@ export default function LotInventoryMapCP({ projectId }: Props) {
       if (statusFilter !== "all") {
         if (!props.status || props.status !== statusFilter) return false
       }
+      if (
+        searchNumber.trim() &&
+        !matchesLotSearch({
+          lotNumber: props.lotNumber,
+          stageKey: props.stageKey,
+          query: searchNumber
+        })
+      ) {
+        return false
+      }
       return true
     })
     return { type: "FeatureCollection", features }
-  }, [mapPaint, stageFilter, statusFilter])
+  }, [mapPaint, stageFilter, statusFilter, searchNumber])
 
   const hasMapData = Boolean(mapPaint)
 
