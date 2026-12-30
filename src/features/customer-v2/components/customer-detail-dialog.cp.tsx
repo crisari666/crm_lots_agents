@@ -30,8 +30,10 @@ import CustomerDetailFormTabCP from "./customer-detail/customer-detail-form-tab.
 import CustomerDetailNotesTabCP from "./customer-detail/customer-detail-notes-tab.cp"
 import CustomerPaymentTabCP from "./customer-detail/customer-payment-tab.cp"
 import CustomerMetaLeadTabCP from "./customer-detail/customer-meta-lead-tab.cp"
+import CustomerMetaCapiTabCP from "./customer-detail/customer-meta-capi-tab.cp"
 import CustomerCaptureTabCP from "./customer-detail/customer-capture-tab.cp"
 import { customerCaptureStrings } from "../../../i18n/locales/customer-capture.strings"
+import { customerMetaCapiStrings } from "../../../i18n/locales/customer-meta-capi.strings"
 import { leadsStrings } from "../../../i18n/locales/leads.strings"
 import LeadJourneyDialogCP from "../../leads/lead-journey/components/lead-journey-dialog.cp"
 import { openLeadJourneyThunk } from "../../leads/lead-journey/slice/lead-journey.slice"
@@ -171,6 +173,10 @@ export default function CustomerDetailDialogCP({ leadStrip }: CustomerDetailDial
               <Tab label="Eventos" sx={{ cursor: "pointer", textTransform: "none" }} />
               <Tab label="Pagos" sx={{ cursor: "pointer", textTransform: "none" }} />
               <Tab label="Formulario Meta" sx={{ cursor: "pointer", textTransform: "none" }} />
+              <Tab
+                label={customerMetaCapiStrings.tabLabel}
+                sx={{ cursor: "pointer", textTransform: "none" }}
+              />
             </Tabs>
             {tab === 0 && (
               <CustomerDetailFormTabCP
@@ -193,6 +199,12 @@ export default function CustomerDetailDialogCP({ leadStrip }: CustomerDetailDial
               />
             )}
             {tab === 7 && <CustomerMetaLeadTabCP customerId={form.id} />}
+            {tab === 8 && (
+              <CustomerMetaCapiTabCP
+                customerId={form.id}
+                interestedProjects={form.interestedProjects}
+              />
+            )}
           </>
         )}
       </DialogContent>

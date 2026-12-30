@@ -19,6 +19,8 @@ import type {
   UpdateCustomerAdminBody,
   ImportCustomersAdminBody,
   ImportCustomersAdminResponse,
+  SendCustomerMetaCapiEventBody,
+  SendCustomerMetaCapiEventResponse,
 } from "./customers-ms-admin-customer.types"
 
 const auth = () => ({ headers: customersMsAuthHeaders() })
@@ -74,6 +76,18 @@ export async function retrieveCustomerMetaLeadAdmin(
   const response = await customersMsAxios.post<CustomerMetaLeadMappedFieldsResponse>(
     `admin/customer/${encodeURIComponent(customerId)}/meta-lead-retrieve`,
     {},
+    auth()
+  )
+  return response.data
+}
+
+export async function sendCustomerMetaCapiEventAdmin(
+  customerId: string,
+  body: SendCustomerMetaCapiEventBody
+): Promise<SendCustomerMetaCapiEventResponse> {
+  const response = await customersMsAxios.post<SendCustomerMetaCapiEventResponse>(
+    `admin/customer/${encodeURIComponent(customerId)}/meta-capi-events`,
+    body,
     auth()
   )
   return response.data

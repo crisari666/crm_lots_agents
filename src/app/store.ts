@@ -39,6 +39,7 @@ import leadVoiceBookingTemplateReducer from "../features/lead-voice-calls/slice/
 import leadVoiceCallsReducer from "../features/lead-voice-calls/slice/lead-voice-calls.slice";
 import leadCallScheduleReducer from "../features/lead-call-schedule/slice/lead-call-schedule.slice";
 import customerMetaLeadReducer from "../features/customer-v2/redux/customer-meta-lead.slice";
+import customerMetaCapiReducer from "../features/customer-v2/redux/customer-meta-capi.slice";
 import customerMetadataReducer from "../features/customer-v2/redux/customer-metadata.slice";
 import customerSearchReducer from "../features/customer-v2/redux/customer-search.slice";
 import projectReleasesReducer from "../features/project-release/slice/project-releases.slice";
@@ -138,6 +139,7 @@ export const store = configureStore({
     leadVoiceRetryPolicy: leadVoiceRetryPolicyReducer,
     leadCallSchedule: leadCallScheduleReducer,
     customerMetaLead: customerMetaLeadReducer,
+    customerMetaCapi: customerMetaCapiReducer,
     customerMetadata: customerMetadataReducer,
     customerSearch: customerSearchReducer,
     signedContract: signedContractReducer,

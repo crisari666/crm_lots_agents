@@ -336,3 +336,16 @@ export type CustomerMetadataResponse = {
 export type UpsertCustomerMetadataBody = {
   values: Record<string, string>
 }
+
+export type MetaCapiStepEvent = "Lead" | "Contact" | "Schedule" | "Purchase"
+
+export type SendCustomerMetaCapiEventBody = {
+  eventName: MetaCapiStepEvent
+  projectId?: string
+}
+
+export type SendCustomerMetaCapiEventResponse = {
+  sent: true
+  eventName: MetaCapiStepEvent
+  eventId: string
+}
